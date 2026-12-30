@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web ROHIS - SMAN 1 Jonggol</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+    #sidebar { background-color: #064e3b; color: #d1fae5; }
+    .nav-btn { color: #d1fae5; border-radius: 0.75rem; transition: all 0.2s ease; }
+    .nav-btn:hover { background-color: rgba(255, 255, 255, 0.1); color: #ffffff; }
+    .nav-btn.active { background-color: #10b981; color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+    .rohis-card { background: #ffffff; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .rohis-dark-card { background: linear-gradient(135deg, #047857 0%, #065f46 100%); border-radius: 1rem; color: #ffffff; }
+    .btn-primary { background-color: #059669; color: #ffffff; font-weight: 700; transition: all 0.2s ease; }
+    .btn-primary:hover { background-color: #047857; }
+    .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; }
+    .progress-ring { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; color: #064e3b; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 px-5 py-3 rounded-xl shadow-lg text-white font-medium text-sm transition-all"></div>
+
+  <!-- LOADER -->
+  <div id="loader" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center">
+    <div class="bg-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3">
+      <div class="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+      <span class="text-sm font-semibold text-slate-700">Memproses...</span>
+    </div>
+  </div>
+
+  <!-- HALAMAN LOGIN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
+      <div class="text-center mb-7">
+        <h1 class="text-2xl font-extrabold text-slate-800">WEB ROHIS</h1>
+        <p class="text-xs text-slate-500 font-medium mt-1">SMAN 1 Jonggol • Sistem Informasi Organisasi</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Username</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input id="loginUsername" type="text" required placeholder="Masukkan username"
+              class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input id="loginPassword" type="password" required placeholder="Masukkan password"
+              class="w-full pl-10 pr-10 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', 'loginEyeIcon')"
+              class="absolute right-3 top-2.5 text-slate-400 hover:text-emerald-700 p-1">
+              <i id="loginEyeIcon" class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm shadow-md mt-2">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk ke Aplikasi
+        </button>
+      </form>
+      <p class="text-center text-[11px] text-slate-400 mt-6">© 2026 Rohani Islam SMAN 1 Jonggol</p>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="app-screen" class="hidden min-h-screen flex bg-slate-50">
+    <aside id="sidebar" class="w-64 flex flex-col fixed inset-y-0 left-0 z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-200 p-3">
+      <div class="p-3 mb-2 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="relative group w-10 h-10 bg-white text-emerald-700 rounded-xl flex items-center justify-center font-bold text-xl overflow-hidden flex-shrink-0 shadow">
+            <i id="sidebarDefaultLogoIcon" class="fa-solid fa-mosque"></i>
+            <img id="sidebarCustomLogo" src="" alt="Logo ROHIS" class="hidden w-full h-full object-cover">
+            <input type="file" id="logoUploadInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+            <button id="adminLogoUploadBtn" type="button" onclick="document.getElementById('logoUploadInput').click()" title="Ganti Logo"
+              class="hidden absolute inset-0 bg-black/50 text-white text-xs items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity flex">
+              <i class="fa-solid fa-camera"></i>
+            </button>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-lg text-white leading-tight">WEB ROHIS</h2>
+            <p id="sidebarRoleBadge" class="text-[10px] text-emerald-200 font-semibold uppercase tracking-wider">ANGGOTA</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="md:hidden text-emerald-200 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto space-y-1 px-1 text-sm font-medium">
+        <button onclick="navigate('dashboard')" data-page="dashboard" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-house w-5 text-center"></i> Dashboard</button>
+        <button onclick="navigate('proker')" data-page="proker" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-list-check w-5 text-center"></i> Program Kerja</button>
+        <button onclick="navigate('pj')" data-page="pj" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-user-tie w-5 text-center"></i> Daftar PJ</button>
+        <button onclick="navigate('jadwal')" data-page="jadwal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-calendar-days w-5 text-center"></i> Jadwal Kegiatan</button>
+        <button onclick="navigate('aspirasi')" data-page="aspirasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-comment-dots w-5 text-center"></i> Kotak Aspirasi</button>
+        <button onclick="navigate('keuangan')" data-page="keuangan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-wallet w-5 text-center"></i> Keuangan</button>
+        <button onclick="navigate('kas')" data-page="kas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-money-bill-wave w-5 text-center"></i> Tunggakan Kas</button>
+        <button onclick="navigate('absen')" data-page="absen" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-qrcode w-5 text-center"></i> Absen Code</button>
+        <button onclick="navigate('dokumen')" data-page="dokumen" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-brands fa-google-drive w-5 text-center"></i> Dokumen & Drive</button>
+        <button onclick="navigate('password')" data-page="password" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-key w-5 text-center"></i> Password Akun</button>
+
+        <div id="menu-pengurus-wrapper" class="hidden pt-3 mt-3 border-t border-emerald-800 space-y-1">
+          <p class="px-3 text-[10px] font-bold text-emerald-300/80 uppercase tracking-wider mb-1">Menu Pengurus</p>
+          <button onclick="navigate('pengurus-kode')" data-page="pengurus-kode" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-plus-square w-5 text-center"></i> Buat Kode Absen</button>
+          <button onclick="navigate('pengurus-anggota')" data-page="pengurus-anggota" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-users w-5 text-center"></i> Daftar Anggota</button>
+          <button onclick="navigate('pengurus-history')" data-page="pengurus-history" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i> History Login</button>
+        </div>
+      </nav>
+
+      <div class="mt-3 p-2">
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-sm font-semibold transition shadow">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full overflow-x-hidden">
+      <header class="bg-white border-b border-slate-200 px-4 sm:px-7 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar()" class="md:hidden text-emerald-800 text-xl p-1"><i class="fa-solid fa-bars"></i></button>
+          <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-800 truncate">Dashboard</h2>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="refreshAllData()" title="Refresh Data" class="w-9 h-9 bg-emerald-50 border border-emerald-100 text-emerald-700 hover:bg-emerald-100 rounded-full flex items-center justify-center transition">
+            <i class="fa-solid fa-rotate text-sm"></i>
+          </button>
+          <div class="text-right hidden sm:block leading-tight">
+            <p id="headerUserName" class="text-sm font-bold text-slate-800">-</p>
+            <p id="headerUserJabatan" class="text-[11px] text-slate-500">-</p>
+          </div>
+          <button onclick="openProfileModal()" title="Profil Saya" class="w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center font-bold text-sm transition cursor-pointer shadow-sm">
+            <i class="fa-solid fa-user"></i>
+          </button>
+        </div>
+      </header>
+      <main id="mainContent" class="p-4 sm:p-6 flex-1"></main>
+    </div>
+  </div>
+
+  <!-- MODAL PROFIL SAYA -->
+  <div id="profileModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-id-card text-emerald-600 mr-2"></i>Profil Saya</h3>
+        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="saveMyProfile(event)" class="space-y-3 text-sm">
+        <div><label class="text-xs font-semibold text-slate-500">Nama Lengkap</label><input id="profNama" required class="w-full border p-2.5 rounded-xl mt-1"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-500">Kelas</label><input id="profKelas" required class="w-full border p-2.5 rounded-xl mt-1"></div>
+          <div><label class="text-xs font-semibold text-slate-500">Divisi</label><input id="profDivisi" required class="w-full border p-2.5 rounded-xl mt-1"></div>
+        </div>
+        <div><label class="text-xs font-semibold text-slate-500">Jabatan</label><input id="profJabatan" required class="w-full border p-2.5 rounded-xl mt-1"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-500">No. HP Pribadi</label><input id="profNo" class="w-full border p-2.5 rounded-xl mt-1"></div>
+          <div><label class="text-xs font-semibold text-slate-500">No. HP Ortu</label><input id="profOrtu" class="w-full border p-2.5 rounded-xl mt-1"></div>
+        </div>
+        <div class="flex gap-2 pt-3">
+          <button type="button" onclick="closeProfileModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
+          <button type="submit" class="flex-1 btn-primary py-2.5 rounded-xl">Simpan Profil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT ANGGOTA -->
+  <div id="editUserModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-user-pen text-emerald-600 mr-2"></i>Edit Data Anggota</h3>
+        <button onclick="closeEditUserModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="saveEditedUser(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="editUserId">
+        <div><label class="text-xs font-semibold text-slate-500">Nama Lengkap</label><input id="editNama" required class="w-full border p-2.5 rounded-xl mt-1"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-500">Kelas</label><input id="editKelas" required class="w-full border p-2.5 rounded-xl mt-1"></div>
+          <div><label class="text-xs font-semibold text-slate-500">Divisi</label><input id="editDivisi" required class="w-full border p-2.5 rounded-xl mt-1"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-500">Jabatan</label><input id="editJabatan" required class="w-full border p-2.5 rounded-xl mt-1"></div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Role</label>
+            <select id="editRole" class="w-full border p-2.5 rounded-xl mt-1 bg-white">
+              <option value="ADMIN">ADMIN</option><option value="KETUA">KETUA</option><option value="WAKIL">WAKIL</option>
+              <option value="SEKRETARIS">SEKRETARIS</option><option value="BENDAHARA">BENDAHARA</option><option value="ANGGOTA">ANGGOTA</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-slate-500">No. HP Pribadi</label><input id="editNo" class="w-full border p-2.5 rounded-xl mt-1"></div>
+          <div><label class="text-xs font-semibold text-slate-500">No. HP Ortu</label><input id="editOrtu" class="w-full border p-2.5 rounded-xl mt-1"></div>
+        </div>
+        <div><label class="text-xs font-semibold text-slate-500">Izin Edit (ALL atau PROKER,JADWAL)</label><input id="editIzin" class="w-full border p-2.5 rounded-xl mt-1"></div>
+        <div class="flex gap-2 pt-3">
+          <button type="button" onclick="closeEditUserModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
+          <button type="submit" class="flex-1 btn-primary py-2.5 rounded-xl">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // WAJIB GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (BERAKHIRAN /exec)
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwxN3D50-TyjZNMk6l7409NUlFfb6PMSqyxB0msx6mgrf6CZL3lKRLtetvaC4D-Stvs/exec';
+
+    async function callAPI(action, payload = {}) {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      return await response.json();
+    }
+
+    let currentUser = null;
+    let currentPage = 'dashboard';
+    let appData = { users: [], proker: [], jadwal: [], aspirasi: [], keuangan: [], kas: [], absenKode: [], absenLog: [], historyLogin: [], dokumen: [] };
+
+    function showLoader(show) { document.getElementById('loader').classList.toggle('hidden', !show); }
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed top-5 right-5 z-50 px-5 py-3 rounded-xl shadow-lg text-white font-medium text-sm transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+    function formatRupiah(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+    function togglePasswordVisibility(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (inp.type === 'password') { inp.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash'); }
+      else { inp.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+    }
+    function isPengurus() { return currentUser && ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(currentUser.Role).toUpperCase()); }
+    function canEditModule(moduleName) {
+      if (!currentUser) return false;
+      const role = String(currentUser.Role).toUpperCase();
+      if (role === 'ADMIN' || role === 'KETUA') return true;
+      const izin = String(currentUser.Izin_Edit || '').toUpperCase();
+      return izin === 'ALL' || izin.split(',').map(s => s.trim()).includes(moduleName.toUpperCase());
+    }
+
+    function applySavedLogo() {
+      const savedLogo = localStorage.getItem('rohis_custom_logo');
+      if (savedLogo) {
+        document.getElementById('sidebarCustomLogo').src = savedLogo;
+        document.getElementById('sidebarCustomLogo').classList.remove('hidden');
+        document.getElementById('sidebarDefaultLogoIcon').classList.add('hidden');
+      }
+    }
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try { localStorage.setItem('rohis_custom_logo', e.target.result); } catch (err) {}
+        applySavedLogo();
+        showToast('Logo berhasil diperbarui!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      showLoader(true);
+      try {
+        const res = await callAPI('loginUser', { username, password });
+        showLoader(false);
+        if (!res.success) return showToast(res.message, 'error');
+        currentUser = res.user;
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        document.getElementById('headerUserName').textContent = currentUser.Nama || currentUser.Username;
+        document.getElementById('headerUserJabatan').textContent = `${currentUser.Jabatan || '-'} • ${currentUser.Role || '-'}`;
+        document.getElementById('sidebarRoleBadge').textContent = currentUser.Role || 'ANGGOTA';
+        document.getElementById('menu-pengurus-wrapper').classList.toggle('hidden', !isPengurus());
+        document.getElementById('adminLogoUploadBtn').classList.toggle('hidden', String(currentUser.Role).toUpperCase() !== 'ADMIN');
+        applySavedLogo();
+        navigate('dashboard');
+        showToast("Assalamu'alaikum, " + (currentUser.Nama || currentUser.Username) + '!');
+        refreshAllData(true);
+      } catch (err) {
+        showLoader(false);
+        showToast('Gagal terhubung ke API: ' + err.message, 'error');
+      }
+    });
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      showToast('Anda telah keluar.');
+    }
+
+    async function refreshAllData(silent = false) {
+      if (!silent) showLoader(true);
+      try {
+        const res = await callAPI('getAllAppData');
+        if (!silent) showLoader(false);
+        if (res && res.success) {
+          appData = res;
+          if (currentUser) {
+            const updated = (appData.users || []).find(u => String(u.ID) === String(currentUser.ID));
+            if (updated) {
+              currentUser = { ...currentUser, ...updated };
+              document.getElementById('headerUserName').textContent = currentUser.Nama;
+              document.getElementById('headerUserJabatan').textContent = `${currentUser.Jabatan} • ${currentUser.Role}`;
+            }
+          }
+          navigate(currentPage);
+        }
+      } catch (err) {
+        if (!silent) showLoader(false);
+        if (!silent) showToast('Error memuat data: ' + err.message, 'error');
+      }
+    }
+
+    function openProfileModal() {
+      const dbUser = (appData.users || []).find(u => String(u.ID) === String(currentUser.ID));
+      const d = dbUser ? { ...currentUser, ...dbUser } : currentUser;
+      document.getElementById('profNama').value = d.Nama || '';
+      document.getElementById('profKelas').value = d.Kelas || '';
+      document.getElementById('profDivisi').value = d.Divisi || '';
+      document.getElementById('profJabatan').value = d.Jabatan || '';
+      document.getElementById('profNo').value = d.No_Pribadi || '';
+      document.getElementById('profOrtu').value = d.No_Ortu || '';
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+    async function saveMyProfile(e) {
+      e.preventDefault();
+      const userObj = {
+        ID: currentUser.ID, Nama: document.getElementById('profNama').value.trim(),
+        Kelas: document.getElementById('profKelas').value.trim(), Divisi: document.getElementById('profDivisi').value.trim(),
+        Jabatan: document.getElementById('profJabatan').value.trim(), No_Pribadi: document.getElementById('profNo').value.trim(),
+        No_Ortu: document.getElementById('profOrtu').value.trim()
+      };
+      showLoader(true);
+      const res = await callAPI('updateUserRecord', { userObj });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { currentUser = { ...currentUser, ...userObj }; closeProfileModal(); refreshAllData(true); }
+    }
+
+    function openEditUserModal(userId) {
+      const u = (appData.users || []).find(x => String(x.ID) === String(userId));
+      if (!u) return;
+      document.getElementById('editUserId').value = u.ID;
+      document.getElementById('editNama').value = u.Nama || '';
+      document.getElementById('editKelas').value = u.Kelas || '';
+      document.getElementById('editDivisi').value = u.Divisi || '';
+      document.getElementById('editJabatan').value = u.Jabatan || '';
+      document.getElementById('editRole').value = u.Role || 'ANGGOTA';
+      document.getElementById('editNo').value = u.No_Pribadi || '';
+      document.getElementById('editOrtu').value = u.No_Ortu || '';
+      document.getElementById('editIzin').value = u.Izin_Edit || 'NONE';
+      document.getElementById('editUserModal').classList.remove('hidden');
+    }
+    function closeEditUserModal() { document.getElementById('editUserModal').classList.add('hidden'); }
+    async function saveEditedUser(e) {
+      e.preventDefault();
+      const userObj = {
+        ID: document.getElementById('editUserId').value, Nama: document.getElementById('editNama').value.trim(),
+        Kelas: document.getElementById('editKelas').value.trim(), Divisi: document.getElementById('editDivisi').value.trim(),
+        Jabatan: document.getElementById('editJabatan').value.trim(), Role: document.getElementById('editRole').value,
+        No_Pribadi: document.getElementById('editNo').value.trim(), No_Ortu: document.getElementById('editOrtu').value.trim(),
+        Izin_Edit: document.getElementById('editIzin').value.trim()
+      };
+      showLoader(true);
+      const res = await callAPI('updateUserRecord', { userObj });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { closeEditUserModal(); refreshAllData(); }
+    }
+
+    function navigate(page) {
+      currentPage = page;
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+      if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
+      const titleMap = { dashboard: 'Dashboard', proker: 'Semua Program Kerja', pj: 'Daftar PJ', jadwal: 'Jadwal Kegiatan', aspirasi: 'Kotak Aspirasi', keuangan: 'Keuangan ROHIS', kas: 'Tunggakan Uang Kas', absen: 'Absen Code', password: 'Password & Keamanan Akun', dokumen: 'Dokumen & Google Drive', 'pengurus-kode': 'Buat Kode Absen', 'pengurus-anggota': 'Daftar Anggota', 'pengurus-history': 'History Login' };
+      document.getElementById('pageTitle').textContent = page === 'dashboard' && currentUser ? `Assalamu'alaikum, ${(currentUser.Nama || currentUser.Username).split(' ')[0]} 👋` : (titleMap[page] || 'Web ROHIS');
+      const el = document.getElementById('mainContent');
+      switch (page) {
+        case 'dashboard': renderDashboard(el); break;
+        case 'proker': renderProker(el); break;
+        case 'pj': renderPJ(el); break;
+        case 'jadwal': renderJadwal(el); break;
+        case 'aspirasi': renderAspirasi(el); break;
+        case 'keuangan': renderKeuangan(el); break;
+        case 'kas': renderKas(el); break;
+        case 'absen': renderAbsen(el); break;
+        case 'password': renderPasswordMenu(el); break;
+        case 'dokumen': renderDokumen(el); break;
+        case 'pengurus-kode': renderBuatKode(el); break;
+        case 'pengurus-anggota': renderDaftarAnggota(el); break;
+        case 'pengurus-history': renderHistoryLogin(el); break;
+      }
+    }
+
+    function renderDashboard(el) {
+      const masuk = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'MASUK').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
+      const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
+      const saldo = masuk - keluar;
+      const now = new Date();
+      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      let calCells = '';
+      for (let i = 0; i < firstDay; i++) calCells += `<div class="h-7"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        calCells += `<div class="h-7 w-7 mx-auto flex items-center justify-center rounded-full text-[11px] font-semibold ${d === now.getDate() ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'text-slate-600'}">${d}</div>`;
+      }
+      el.innerHTML = `
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <div class="xl:col-span-8 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="rohis-card p-5"><p class="text-xs text-slate-400">Anggota Aktif</p><p class="text-2xl font-extrabold text-slate-800 mt-1">${(appData.users || []).length} Siswa</p></div>
+              <div class="rohis-card p-5"><p class="text-xs text-slate-400">Program Kerja</p><p class="text-2xl font-extrabold text-slate-800 mt-1">${(appData.proker || []).length} Proker</p></div>
+              <div class="rohis-card p-5"><p class="text-xs text-slate-400">Saldo Kas</p><p class="text-xl font-extrabold text-emerald-700 mt-1">${formatRupiah(saldo)}</p></div>
+            </div>
+            <div class="rohis-card p-5">
+              <h4 class="font-bold text-base text-slate-800 mb-3">Jadwal Terdekat</h4>
+              <div class="space-y-2">${(appData.jadwal || []).slice(0, 4).map(j => `<div class="flex justify-between p-3 rounded-xl bg-slate-50"><div><p class="font-bold text-sm">${j.Kegiatan}</p><p class="text-xs text-slate-500">${j.Tempat} • ${j.Waktu}</p></div><span class="text-xs font-bold text-emerald-700">${j.Tanggal}</span></div>`).join('') || '<p class="text-xs text-slate-400">Belum ada jadwal.</p>'}</div>
+            </div>
+          </div>
+          <div class="xl:col-span-4 space-y-5">
+            <div class="rohis-dark-card p-6">
+              <h4 class="font-extrabold text-lg mb-1">Portal ROHIS</h4>
+              <p class="text-xs text-emerald-100 mb-4">${currentUser ? currentUser.Jabatan + ' (' + currentUser.Role + ')' : '-'}</p>
+              <button onclick="openProfileModal()" class="bg-white text-emerald-800 font-bold px-4 py-2 rounded-lg text-xs">Profil Saya</button>
+            </div>
+            <div class="rohis-card p-5">
+              <h4 class="font-bold text-sm mb-3">${monthNames[now.getMonth()]} ${now.getFullYear()}</h4>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-2"><div>M</div><div>S</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div></div>
+              <div class="grid grid-cols-7 gap-y-1.5 text-center">${calCells}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderProker(el) {
+      el.innerHTML = `<div class="space-y-5">
+        ${canEditModule('PROKER') ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Program Kerja</h3><form onsubmit="submitProker(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="pkNama" required placeholder="Nama Program" class="border p-2.5 rounded-xl"><input id="pkDivisi" required placeholder="Divisi" class="border p-2.5 rounded-xl"><input id="pkPJ" required placeholder="PJ" class="border p-2.5 rounded-xl"><input id="pkTarget" type="date" required class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Program</th><th class="p-4">Divisi</th><th class="p-4">PJ</th><th class="p-4">Target</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.proker || []).map(p => `<tr><td class="p-4 font-bold">${p.Nama_Program}</td><td class="p-4">${p.Divisi}</td><td class="p-4">${p.PJ}</td><td class="p-4">${p.Target_Tanggal || '-'}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${p.Status}</span></td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table></div>
+      </div>`;
+    }
+    async function submitProker(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Proker', rowArray: ['PK' + Date.now(), document.getElementById('pkNama').value.trim(), document.getElementById('pkDivisi').value.trim(), document.getElementById('pkPJ').value.trim(), document.getElementById('pkTarget').value, 'BERJALAN', '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
+
+    function renderPJ(el) { el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">PJ</th><th class="p-4">Program</th><th class="p-4">Divisi</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.proker || []).map(p => `<tr><td class="p-4 font-bold">${p.PJ}</td><td class="p-4">${p.Nama_Program}</td><td class="p-4">${p.Divisi}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${p.Status}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table></div>`; }
+
+    function renderJadwal(el) {
+      el.innerHTML = `<div class="space-y-5">
+        ${canEditModule('JADWAL') ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Jadwal</h3><form onsubmit="submitJadwal(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="jdTanggal" type="date" required class="border p-2.5 rounded-xl"><input id="jdWaktu" required placeholder="Waktu" class="border p-2.5 rounded-xl"><input id="jdKegiatan" required placeholder="Kegiatan" class="border p-2.5 rounded-xl"><input id="jdTempat" required placeholder="Tempat" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${(appData.jadwal || []).map(j => `<div class="rohis-card p-5"><h4 class="font-bold">${j.Kegiatan}</h4><p class="text-xs text-slate-500 mt-1">${j.Tanggal} • ${j.Waktu} • ${j.Tempat}</p></div>`).join('') || '<p class="text-slate-400">Belum ada jadwal.</p>'}</div>
+      </div>`;
+    }
+    async function submitJadwal(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Jadwal', rowArray: ['JD' + Date.now(), document.getElementById('jdTanggal').value, document.getElementById('jdWaktu').value.trim(), document.getElementById('jdKegiatan').value.trim(), document.getElementById('jdTempat').value.trim(), '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
+
+    function renderAspirasi(el) {
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Kirim Aspirasi</h3><form onsubmit="submitAspirasi(event)" class="space-y-3 text-sm"><select id="aspKategori" class="border p-2.5 rounded-xl bg-white"><option>Saran Kegiatan</option><option>Masukan Pengurus</option><option>Fasilitas</option><option>Lainnya</option></select><textarea id="aspIsi" required rows="3" placeholder="Tuliskan aspirasi..." class="w-full border p-3 rounded-xl"></textarea><button type="submit" class="btn-primary px-6 py-2.5 rounded-xl">Kirim</button></form></div>
+        <div class="space-y-3">${(appData.aspirasi || []).map(a => `<div class="rohis-card p-5"><span class="badge bg-amber-100 text-amber-800">${a.Kategori}</span><p class="text-sm mt-2">${a.Isi_Aspirasi}</p><p class="text-[11px] text-slate-400 mt-1">${a.Pengirim} • ${a.Tanggal}</p></div>`).join('')}</div>
+      </div>`;
+    }
+    async function submitAspirasi(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Aspirasi', rowArray: ['ASP' + Date.now(), new Date().toISOString().slice(0, 10), currentUser.Nama, document.getElementById('aspKategori').value, document.getElementById('aspIsi').value.trim(), '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
+
+    function renderKeuangan(el) {
+      el.innerHTML = `<div class="space-y-5">
+        ${canEditModule('KEUANGAN') ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Catat Transaksi</h3><form onsubmit="submitKeuangan(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="keuTgl" type="date" required class="border p-2.5 rounded-xl"><select id="keuJenis" class="border p-2.5 rounded-xl bg-white"><option>MASUK</option><option>KELUAR</option></select><input id="keuNominal" type="number" required placeholder="Nominal" class="border p-2.5 rounded-xl"><input id="keuKet" required placeholder="Keterangan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Tanggal</th><th class="p-4">Jenis</th><th class="p-4">Keterangan</th><th class="p-4">Nominal</th></tr></thead><tbody class="divide-y">${(appData.keuangan || []).map(k => `<tr><td class="p-4">${k.Tanggal}</td><td class="p-4"><span class="badge ${k.Jenis === 'MASUK' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${k.Jenis}</span></td><td class="p-4">${k.Keterangan}</td><td class="p-4 font-bold">${formatRupiah(k.Nominal)}</td></tr>`).join('')}</tbody></table></div>
+      </div>`;
+    }
+    async function submitKeuangan(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Keuangan', rowArray: ['KEU' + Date.now(), document.getElementById('keuTgl').value, document.getElementById('keuJenis').value, 'Kas', Number(document.getElementById('keuNominal').value), document.getElementById('keuKet').value.trim(), '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
+
+    function renderKas(el) { el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Bulan</th><th class="p-4">Nominal</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.kas || []).map(k => `<tr><td class="p-4 font-bold">${k.Nama}</td><td class="p-4">${k.Kelas}</td><td class="p-4">${k.Bulan}</td><td class="p-4 font-bold">${formatRupiah(k.Nominal)}</td><td class="p-4"><span class="badge bg-rose-100 text-rose-700">${k.Status}</span></td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada tunggakan.</td></tr>'}</tbody></table></div>`; }
+
+    function renderAbsen(el) { el.innerHTML = `<div class="max-w-lg mx-auto rohis-card p-6 text-center"><h3 class="font-bold text-lg mb-4">Input Kode Absensi</h3><form onsubmit="handleSubmitAbsen(event)" class="space-y-3"><input id="inputKodeAbsen" required placeholder="KODE ABSEN" class="w-full text-center font-bold uppercase border p-3 rounded-xl text-lg"><button type="submit" class="w-full btn-primary py-3 rounded-xl">Kirim Kehadiran</button></form></div>`; }
+    async function handleSubmitAbsen(e) { e.preventDefault(); showLoader(true); const res = await callAPI('submitAbsenCode', { kode: document.getElementById('inputKodeAbsen').value.trim().toUpperCase(), user: currentUser }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) { e.target.reset(); refreshAllData(true); } }
+
+    function renderDokumen(el) {
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Upload Dokumen ke Google Drive</h3><form onsubmit="submitDokumen(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"><input id="docNama" required placeholder="Nama Dokumen" class="border p-2.5 rounded-xl"><input id="docKategori" required placeholder="Kategori" class="border p-2.5 rounded-xl"><input id="docKet" placeholder="Keterangan" class="border p-2.5 rounded-xl sm:col-span-2"><input id="docFile" type="file" required class="border p-2 rounded-xl sm:col-span-2 bg-white"><button type="submit" class="btn-primary py-2.5 rounded-xl sm:col-span-2">Upload</button></form></div>
+        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama File</th><th class="p-4">Kategori</th><th class="p-4">Pengupload</th><th class="p-4">Link</th></tr></thead><tbody class="divide-y">${(appData.dokumen || []).map(d => `<tr><td class="p-4 font-bold">${d.Nama_File}</td><td class="p-4">${d.Kategori}</td><td class="p-4">${d.Diupload_Oleh}</td><td class="p-4">${d.File_URL ? `<a href="${d.File_URL}" target="_blank" class="text-emerald-700 font-bold underline">Buka</a>` : '-'}</td></tr>`).join('')}</tbody></table></div>
+      </div>`;
+    }
+    function submitDokumen(e) {
+      e.preventDefault();
+      const file = document.getElementById('docFile').files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        showLoader(true);
+        const res = await callAPI('uploadFileToDrive', { payload: { namaFile: document.getElementById('docNama').value.trim(), kategori: document.getElementById('docKategori').value.trim(), keterangan: document.getElementById('docKet').value.trim() || '-', fileData: ev.target.result.split(',')[1], mimeType: file.type, originalName: file.name, uploader: currentUser.Nama } });
+        showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderBuatKode(el) {
+      el.innerHTML = `<div class="space-y-5"><div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Buat Kode Absen</h3><form onsubmit="submitKodeAbsen(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm"><input id="kbKode" required placeholder="KODE" class="border p-2.5 rounded-xl uppercase font-bold"><input id="kbTanggal" type="date" required class="border p-2.5 rounded-xl"><input id="kbKegiatan" required placeholder="Kegiatan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Buat</button></form></div><div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Kode</th><th class="p-4">Tanggal</th><th class="p-4">Kegiatan</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.absenKode || []).map(c => `<tr><td class="p-4 font-bold text-emerald-700">${c.Kode}</td><td class="p-4">${c.Tanggal}</td><td class="p-4">${c.Kegiatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${c.Status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+    }
+    async function submitKodeAbsen(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Absensi_Kode', rowArray: [document.getElementById('kbKode').value.trim().toUpperCase(), document.getElementById('kbTanggal').value, document.getElementById('kbKegiatan').value.trim(), currentUser.Nama, 'AKTIF'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
+
+    function renderDaftarAnggota(el) {
+      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Divisi</th><th class="p-4">Jabatan</th><th class="p-4">Role</th><th class="p-4 text-center">Aksi</th></tr></thead><tbody class="divide-y">${(appData.users || []).map(u => `<tr><td class="p-4 font-bold">${u.Nama}</td><td class="p-4">${u.Kelas}</td><td class="p-4">${u.Divisi}</td><td class="p-4">${u.Jabatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${u.Role}</span></td><td class="p-4 text-center"><button onclick="openEditUserModal('${u.ID}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Edit</button></td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    function renderHistoryLogin(el) { el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Waktu</th><th class="p-4">Username</th><th class="p-4">Nama</th><th class="p-4">Role</th></tr></thead><tbody class="divide-y">${(appData.historyLogin || []).map(h => `<tr><td class="p-4 text-xs">${h.Timestamp}</td><td class="p-4 font-bold">${h.Username}</td><td class="p-4">${h.Nama}</td><td class="p-4">${h.Role}</td></tr>`).join('')}</tbody></table></div>`; }
+
+    function renderPasswordMenu(el) {
+      const canManageOthers = currentUser && (String(currentUser.Role).toUpperCase() === 'ADMIN' || String(currentUser.Role).toUpperCase() === 'KETUA');
+      const userOptions = (appData.users || []).map(u => `<option value="${u.ID}">${u.Nama} (${u.Username})</option>`).join('');
+      el.innerHTML = `<div class="grid grid-cols-1 ${canManageOthers ? 'lg:grid-cols-2' : ''} gap-5 max-w-4xl">
+        <div class="rohis-card p-6"><h3 class="font-bold text-base mb-4">Ganti Password Saya</h3><form onsubmit="submitOwnPassword(event)" class="space-y-3 text-sm"><input id="oldPassInput" type="password" required placeholder="Password Lama" class="w-full border p-2.5 rounded-xl"><input id="newPassInput" type="password" required minlength="4" placeholder="Password Baru" class="w-full border p-2.5 rounded-xl"><input id="confirmPassInput" type="password" required minlength="4" placeholder="Konfirmasi Password Baru" class="w-full border p-2.5 rounded-xl"><button type="submit" class="w-full btn-primary py-2.5 rounded-xl">Simpan Password</button></form></div>
+        ${canManageOthers ? `<div class="rohis-card p-6"><h3 class="font-bold text-base mb-4">Atur Password Anggota</h3><form onsubmit="submitAdminPassword(event)" class="space-y-3 text-sm"><select id="adminPassUser" required class="w-full border p-2.5 rounded-xl bg-white">${userOptions}</select><input id="adminNewPass" type="text" required minlength="4" placeholder="Password Baru" class="w-full border p-2.5 rounded-xl"><button type="submit" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-xl">Simpan</button></form></div>` : ''}
+      </div>`;
+    }
+    async function submitOwnPassword(e) {
+      e.preventDefault();
+      if (document.getElementById('newPassInput').value !== document.getElementById('confirmPassInput').value) return showToast('Konfirmasi password tidak cocok!', 'error');
+      showLoader(true);
+      const res = await callAPI('changeOwnPassword', { userId: currentUser.ID, oldPassword: document.getElementById('oldPassInput').value.trim(), newPassword: document.getElementById('newPassInput').value.trim() });
+      showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) e.target.reset();
+    }
+    async function submitAdminPassword(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('adminSetUserPassword', { targetUserId: document.getElementById('adminPassUser').value, newPassword: document.getElementById('adminNewPass').value.trim() });
+      showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) e.target.reset();
+    }
+  </script>
+</body>
+</html>
