@@ -416,7 +416,27 @@
     async function saveEditedUser(e) {
       e.preventDefault();
       const userObj = {
-        ID: document.getElementById('editUserId').value, Nama: document.getElementById('editNama').value.trim(),
+        ID: document.getElementById('editUserId').value,
+        Nama: document.getElementById('editNama').value.trim(),
+        Kelas: document.getElementById('editKelas').value.trim(),
+        Divisi: document.getElementById('editDivisi').value.trim(),
+        Jabatan: document.getElementById('editJabatan').value.trim(),
+        Role: document.getElementById('editRole').value,
+        No_Pribadi: document.getElementById('editNo').value.trim(),
+        No_Ortu: document.getElementById('editOrtu').value.trim(),
+        Izin_Edit: document.getElementById('editIzin').value.trim()
+      };
+      showLoader(true);
+      const res = await callAPI('updateUserRecord', { userObj });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { closeEditUserModal(); refreshAllData(); }
+    }
+
+    function navigate(page) {
+      currentPage = page;
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+      if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
       const titleMap = {
         dashboard: 'Dashboard',
         'profil-kepengurusan': 'Profil Kepengurusan 2026/2027',
@@ -506,6 +526,42 @@
                 <button onclick="navigate('profil-kepengurusan')" class="bg-emerald-600/60 hover:bg-emerald-600 text-white border border-emerald-400/40 font-bold px-4 py-2 rounded-lg text-xs transition">Struktur 2026/2027</button>
               </div>
             </div>
+            <div class="rohis-card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-bold text-sm text-slate-800">${monthNames[now.getMonth()]} ${now.getFullYear()}</h4>
+                <span class="badge bg-emerald-100 text-emerald-800">Hari ini</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-2">
+                <div>M</div><div>S</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div>
+              </div>
+              <div class="grid grid-cols-7 gap-y-1.5 text-center">${calCells}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProker(el) {
+      const canAdd = canEditModule('PROKER');
+      el.innerHTML = `<div class="space-y-5">
+        ${canAdd ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Program Kerja</h3><form onsubmit="submitProker(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="pkNama" required placeholder="Nama Program" class="border p-2.5 rounded-xl"><input id="pkDivisi" required placeholder="Divisi" class="border p-2.5 rounded-xl"><input id="pkPJ" required placeholder="PJ" class="border p-2.5 rounded-xl"><input id="pkTarget" type="date" required class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Program</th><th class="p-4">Divisi</th><th class="p-4">PJ</th><th class="p-4">Target</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.proker || []).map(p => `<tr><td class="p-4 font-bold">${p.Nama_Program}</td><td class="p-4">${p.Divisi}</td><td class="p-4">${p.PJ}</td><td class="p-4">${p.Target_Tanggal || '-'}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${p.Status || 'BERJALAN'}</span></td></tr>`).join('')}</tbody></table></div>
+      </div>`;
+    }
+    async function submitProker(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Proker', rowArray: ['PK' + Date.now(), document.getElementById('pkNama').value.trim(), document.getElementById('pkDivisi').value.trim(), document.getElementById('pkPJ').value.trim(), document.getElementById('pkTarget').value, 'BERJALAN', '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
+
+    function renderPJ(el) {
+      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Penanggung Jawab</th><th class="p-4">Program Kerja</th><th class="p-4">Divisi</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.proker || []).map(p => `<tr><td class="p-4 font-bold">${p.PJ}</td><td class="p-4">${p.Nama_Program}</td><td class="p-4">${p.Divisi}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${p.Status || 'AKTIF'}</span></td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    function renderJadwal(el) {
+      el.innerHTML = `<div class="space-y-5">
+        ${canEditModule('JADWAL') ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Jadwal</h3><form onsubmit="submitJadwal(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="jdTanggal" type="date" required class="border p-2.5 rounded-xl"><input id="jdWaktu" required placeholder="Waktu" class="border p-2.5 rounded-xl"><input id="jdKegiatan" required placeholder="Kegiatan" class="border p-2.5 rounded-xl"><input id="jdTempat" required placeholder="Tempat" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${(appData.jadwal || []).map(j => `<div class="rohis-card p-5"><h4 class="font-bold">${j.Kegiatan}</h4><p class="text-xs text-slate-500 mt-1">${j.Tanggal} • ${j.Waktu} • ${j.Tempat}</p></div>`).join('')}</div>
+      </div>`;
+    }
+    async function submitJadwal(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Jadwal', rowArray: ['JD' + Date.now(), document.getElementById('jdTanggal').value, document.getElementById('jdWaktu').value.trim(), document.getElementById('jdKegiatan').value.trim(), document.getElementById('jdTempat').value.trim(), '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
+
     function renderProfilKepengurusan(el) {
       const pengurus = (appData.users || []).filter(u => ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(u.Role || '').toUpperCase()));
       const misiList = [
