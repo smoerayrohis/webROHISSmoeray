@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #eef6f2; color: #132a22; }
     #sidebar { background: linear-gradient(180deg, #064e3b 0%, #022c22 100%); color: #d1fae5; }
     .nav-btn { color: #d1fae5; border-radius: 0.85rem; transition: all 0.2s ease; }
     .nav-btn:hover { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; transform: translateX(3px); }
     .nav-btn.active { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 700; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3); }
-    .rohis-card { background: #ffffff; border-radius: 1.15rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .rohis-card:hover { box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08); }
+    .rohis-card { background: #ffffff; border-radius: 1.15rem; border: 1px solid #d1fae5; box-shadow: 0 4px 16px rgba(6, 78, 59, 0.05); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .rohis-card:hover { box-shadow: 0 10px 26px rgba(6, 78, 59, 0.1); }
     .rohis-dark-card { background: linear-gradient(135deg, #059669 0%, #047857 50%, #064e3b 100%); border-radius: 1.15rem; color: #ffffff; box-shadow: 0 12px 28px rgba(4, 120, 87, 0.24); }
     .btn-primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 700; transition: all 0.2s ease; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.26); }
     .btn-primary:hover { transform: translateY(-1px); background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35); }
@@ -23,7 +23,7 @@
     .hadist-bg { background: linear-gradient(135deg, #065f46 0%, #047857 55%, #0d9488 100%); }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans">
+<body class="bg-[#eef6f2] text-slate-800 font-sans">
 
   <!-- TOAST -->
   <div id="toast" class="hidden fixed top-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm transition-all"></div>
@@ -127,7 +127,7 @@
 
     <!-- KONTEN UTAMA -->
     <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full overflow-x-hidden">
-      <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-7 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+      <header class="bg-white/95 backdrop-blur-md border-b border-emerald-100 px-4 sm:px-7 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         <div class="flex items-center gap-3 min-w-0">
           <button onclick="toggleSidebar()" class="md:hidden text-emerald-800 text-xl p-1"><i class="fa-solid fa-bars"></i></button>
           <h2 id="pageTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 truncate">Dashboard</h2>
@@ -563,17 +563,17 @@
               <!-- 2. JADWAL TERDEKAT -->
               <div class="rohis-card p-5">
                 <div class="flex items-center justify-between mb-3">
-                  <h4 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-calendar-days text-emerald-600 mr-1.5"></i> Jadwal Terdekat</h4>
-                  <button onclick="navigate('jadwal')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat Semua →</button>
+                  <h4 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-calendar-days text-sky-600 mr-1.5"></i> Jadwal Terdekat</h4>
+                  <button onclick="navigate('jadwal')" class="text-xs font-bold text-sky-700 hover:underline">Lihat Semua →</button>
                 </div>
                 <div class="space-y-2.5">
                   ${(appData.jadwal || []).slice(0, 4).map(j => `
-                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/40 transition">
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-sky-50/50 border border-sky-100 hover:border-sky-300 hover:bg-sky-50 transition">
                       <div>
                         <p class="font-bold text-sm text-slate-800">${j.Kegiatan}</p>
-                        <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>${j.Tempat} • <i class="fa-regular fa-clock ml-1 mr-1"></i>${j.Waktu}</p>
+                        <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-sky-600 mr-1"></i>${j.Tempat} • <i class="fa-regular fa-clock text-indigo-500 ml-1 mr-1"></i>${j.Waktu}</p>
                       </div>
-                      <span class="badge bg-emerald-100 text-emerald-800">${j.Tanggal}</span>
+                      <span class="badge bg-sky-100 text-sky-800">${j.Tanggal}</span>
                     </div>
                   `).join('') || '<p class="text-xs text-slate-400 text-center py-4">Belum ada jadwal kegiatan terdekat.</p>'}
                 </div>
@@ -586,28 +586,28 @@
                   <p class="text-xl font-extrabold text-white mt-1">${formatRupiah(saldo)}</p>
                   <button onclick="navigate('keuangan')" class="text-[11px] text-emerald-100 underline mt-2 inline-block">Lihat Keuangan →</button>
                 </div>
-                <div class="rohis-card p-5">
-                  <p class="text-[11px] font-semibold text-slate-400 uppercase"><i class="fa-solid fa-users text-emerald-600 mr-1"></i> Anggota Aktif</p>
+                <div class="rohis-card p-5 border-b-4 border-b-indigo-500">
+                  <p class="text-[11px] font-semibold text-slate-400 uppercase"><i class="fa-solid fa-users text-indigo-600 mr-1"></i> Anggota Aktif</p>
                   <p class="text-2xl font-extrabold text-slate-800 mt-1">${(appData.users || []).length} Siswa</p>
                 </div>
-                <div class="rohis-card p-5">
-                  <p class="text-[11px] font-semibold text-slate-400 uppercase"><i class="fa-solid fa-list-check text-teal-600 mr-1"></i> Program Kerja</p>
+                <div class="rohis-card p-5 border-b-4 border-b-amber-500">
+                  <p class="text-[11px] font-semibold text-slate-400 uppercase"><i class="fa-solid fa-list-check text-amber-600 mr-1"></i> Program Kerja</p>
                   <p class="text-2xl font-extrabold text-slate-800 mt-1">${(appData.proker || []).length} Proker</p>
                 </div>
               </div>
 
               <!-- 4. KUIS ISLAMI -->
-              <div class="rohis-card p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="rohis-card p-5 bg-gradient-to-r from-emerald-50 via-amber-50/60 to-yellow-50 border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-md flex-shrink-0">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shadow-md flex-shrink-0">
                     <i class="fa-solid fa-brain"></i>
                   </div>
                   <div>
-                    <h4 class="font-extrabold text-base text-emerald-950">Kuis Islami Interaktif</h4>
-                    <p class="text-xs text-emerald-800/80 mt-0.5">Uji wawasan keislamanmu! Ada ${(getQuizList()).length} soal siap dimainkan.</p>
+                    <h4 class="font-extrabold text-base text-slate-900">Kuis Islami Interaktif</h4>
+                    <p class="text-xs text-slate-600 mt-0.5">Uji wawasan keislamanmu! Ada ${(getQuizList()).length} soal siap dimainkan.</p>
                   </div>
                 </div>
-                <button onclick="navigate('kuis')" class="btn-primary px-6 py-2.5 rounded-xl text-xs whitespace-nowrap">
+                <button onclick="navigate('kuis')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-2.5 rounded-xl text-xs whitespace-nowrap shadow transition">
                   <i class="fa-solid fa-play mr-1"></i> Mulai Kuis
                 </button>
               </div>
@@ -617,7 +617,7 @@
             <div class="xl:col-span-4 space-y-5">
               <div class="rohis-card p-5">
                 <div class="flex items-center justify-between mb-3">
-                  <h4 class="font-bold text-sm text-slate-800">${monthNames[now.getMonth()]} ${now.getFullYear()}</h4>
+                  <h4 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-calendar text-sky-600 mr-1.5"></i>${monthNames[now.getMonth()]} ${now.getFullYear()}</h4>
                   <span class="badge bg-emerald-100 text-emerald-800">Hari ini</span>
                 </div>
                 <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-2">
@@ -629,13 +629,13 @@
               <div class="rohis-card p-5">
                 <h4 class="font-bold text-sm text-slate-800 mb-3">Akses Cepat</h4>
                 <div class="space-y-2">
-                  <button onclick="openProfileModal()" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">
+                  <button onclick="openProfileModal()" class="w-full flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/80 text-xs font-bold text-slate-700 transition">
                     <span><i class="fa-solid fa-id-card text-emerald-600 mr-2"></i>Profil & Tunggakan Saya</span><i class="fa-solid fa-chevron-right text-slate-300"></i>
                   </button>
-                  <button onclick="navigate('profil-kepengurusan')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">
-                    <span><i class="fa-solid fa-sitemap text-teal-600 mr-2"></i>Struktur Pengurus 2026/2027</span><i class="fa-solid fa-chevron-right text-slate-300"></i>
+                  <button onclick="navigate('profil-kepengurusan')" class="w-full flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/80 text-xs font-bold text-slate-700 transition">
+                    <span><i class="fa-solid fa-sitemap text-indigo-600 mr-2"></i>Struktur Pengurus 2026/2027</span><i class="fa-solid fa-chevron-right text-slate-300"></i>
                   </button>
-                  <button onclick="navigate('absen')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">
+                  <button onclick="navigate('absen')" class="w-full flex items-center justify-between p-3 rounded-xl bg-amber-50/70 hover:bg-amber-100/80 text-xs font-bold text-slate-700 transition">
                     <span><i class="fa-solid fa-qrcode text-amber-600 mr-2"></i>Input Kode Absen</span><i class="fa-solid fa-chevron-right text-slate-300"></i>
                   </button>
                 </div>
@@ -696,11 +696,11 @@
 
     function renderProfilKepengurusan(el) {
       const kp = getKepengurusanData();
-      const pengurus = (appData.users || []).filter(u => ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(u.Role || '').toUpperCase()));
+      const pengurus = (appData.users || []).filter(u => ['KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(u.Role || '').toUpperCase()));
       const pilarList = [
         { title: 'Aqidah', desc: 'Menguatkan iman dan tauhid sebagai fondasi utama.', icon: 'fa-star-and-crescent', color: 'bg-emerald-100 text-emerald-700' },
         { title: 'Ibadah', desc: 'Membiasakan sholat tepat waktu, tilawah, dan dzikir.', icon: 'fa-mosque', color: 'bg-teal-100 text-teal-700' },
-        { title: 'Akhlak', desc: 'Meneladani adab dan budi pekerti Rasulullah SAW.', icon: 'fa-heart', color: 'bg-amber-100 text-amber-700' },
+        { title: 'Akhlak', desc: 'Meneladani adab dan budi pekerti Rasulullah SAW.', icon: 'fa-heart', color: 'bg-rose-100 text-rose-700' },
         { title: 'Ilmu', desc: 'Semangat belajar ilmu agama dan ilmu umum.', icon: 'fa-book-open', color: 'bg-sky-100 text-sky-700' },
         { title: 'Ukhuwah', desc: 'Mempererat persaudaraan dan solidaritas sesama.', icon: 'fa-people-group', color: 'bg-indigo-100 text-indigo-700' }
       ];
