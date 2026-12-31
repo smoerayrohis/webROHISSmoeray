@@ -8,25 +8,25 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
-    #sidebar { background-color: #064e3b; color: #d1fae5; }
-    .nav-btn { color: #d1fae5; border-radius: 0.75rem; transition: all 0.2s ease; }
-    .nav-btn:hover { background-color: rgba(255, 255, 255, 0.1); color: #ffffff; }
-    .nav-btn.active { background-color: #10b981; color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
-    .rohis-card { background: #ffffff; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); transition: transform 0.18s ease, box-shadow 0.18s ease; }
-    .rohis-card:hover { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07); }
-    .rohis-dark-card { background: linear-gradient(135deg, #047857 0%, #065f46 100%); border-radius: 1rem; color: #ffffff; box-shadow: 0 10px 25px rgba(4, 120, 87, 0.22); }
-    .btn-primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 700; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22); }
-    .btn-primary:hover { transform: translateY(-1px); background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32); }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+    #sidebar { background: linear-gradient(180deg, #064e3b 0%, #022c22 100%); color: #d1fae5; }
+    .nav-btn { color: #d1fae5; border-radius: 0.85rem; transition: all 0.2s ease; }
+    .nav-btn:hover { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; transform: translateX(3px); }
+    .nav-btn.active { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 700; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3); }
+    .rohis-card { background: #ffffff; border-radius: 1.15rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .rohis-card:hover { box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08); }
+    .rohis-dark-card { background: linear-gradient(135deg, #059669 0%, #047857 50%, #064e3b 100%); border-radius: 1.15rem; color: #ffffff; box-shadow: 0 12px 28px rgba(4, 120, 87, 0.24); }
+    .btn-primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 700; transition: all 0.2s ease; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.26); }
+    .btn-primary:hover { transform: translateY(-1px); background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35); }
     .btn-primary:active { transform: translateY(0); }
-    .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; }
-    .progress-ring { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; color: #064e3b; }
+    .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.22rem 0.7rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; }
+    .hadist-bg { background: linear-gradient(135deg, #065f46 0%, #047857 55%, #0d9488 100%); }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans">
+<body class="bg-slate-100 text-slate-800 font-sans">
 
   <!-- TOAST -->
-  <div id="toast" class="hidden fixed top-5 right-5 z-50 px-5 py-3 rounded-xl shadow-lg text-white font-medium text-sm transition-all"></div>
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm transition-all"></div>
 
   <!-- LOADER -->
   <div id="loader" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center">
@@ -37,11 +37,12 @@
   </div>
 
   <!-- HALAMAN LOGIN -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 border border-white/20">
       <div class="text-center mb-7">
-        <h1 class="text-2xl font-extrabold text-slate-800">WEB ROHIS</h1>
-        <p class="text-xs text-slate-500 font-medium mt-1">SMAN 1 Jonggol • Sistem Informasi Organisasi</p>
+        <span class="badge bg-emerald-100 text-emerald-800 mb-3">SMAN 1 JONGGOL</span>
+        <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">WEB ROHIS</h1>
+        <p class="text-xs text-slate-500 font-medium mt-1">Sistem Informasi & Komunitas Rohani Islam</p>
       </div>
       <form id="loginForm" class="space-y-4">
         <div>
@@ -49,7 +50,7 @@
           <div class="relative">
             <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
             <input id="loginUsername" type="text" required placeholder="Masukkan username"
-              class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50 focus:bg-white transition">
           </div>
         </div>
         <div>
@@ -57,7 +58,7 @@
           <div class="relative">
             <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
             <input id="loginPassword" type="password" required placeholder="Masukkan password"
-              class="w-full pl-10 pr-10 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              class="w-full pl-10 pr-10 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50 focus:bg-white transition">
             <button type="button" onclick="togglePasswordVisibility('loginPassword', 'loginEyeIcon')"
               class="absolute right-3 top-2.5 text-slate-400 hover:text-emerald-700 p-1">
               <i id="loginEyeIcon" class="fa-solid fa-eye text-sm"></i>
@@ -73,22 +74,24 @@
   </div>
 
   <!-- APLIKASI UTAMA -->
-  <div id="app-screen" class="hidden min-h-screen flex bg-slate-50">
-    <aside id="sidebar" class="w-64 flex flex-col fixed inset-y-0 left-0 z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-200 p-3">
+  <div id="app-screen" class="hidden min-h-screen flex bg-slate-100">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-64 flex flex-col fixed inset-y-0 left-0 z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-200 p-3 shadow-xl">
       <div class="p-3 mb-2 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="relative group w-10 h-10 bg-white text-emerald-700 rounded-xl flex items-center justify-center font-bold text-xl overflow-hidden flex-shrink-0 shadow">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- LOGO POJOK KIRI ATAS (OTOMATIS TAMPIL UNTUK SEMUA ANGGOTA) -->
+          <div class="relative group w-11 h-11 bg-white text-emerald-700 rounded-2xl flex items-center justify-center font-bold text-xl overflow-hidden flex-shrink-0 shadow-md ring-2 ring-emerald-400/40">
             <i id="sidebarDefaultLogoIcon" class="fa-solid fa-mosque"></i>
             <img id="sidebarCustomLogo" src="" alt="Logo ROHIS" class="hidden w-full h-full object-cover">
             <input type="file" id="logoUploadInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
-            <button id="adminLogoUploadBtn" type="button" onclick="document.getElementById('logoUploadInput').click()" title="Ganti Logo"
-              class="hidden absolute inset-0 bg-black/50 text-white text-xs items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity flex">
+            <button id="adminLogoUploadBtn" type="button" onclick="document.getElementById('logoUploadInput').click()" title="Ganti Logo (Admin)"
+              class="hidden absolute inset-0 bg-black/55 text-white text-xs items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity flex">
               <i class="fa-solid fa-camera"></i>
             </button>
           </div>
-          <div>
-            <h2 class="font-extrabold text-lg text-white leading-tight">WEB ROHIS</h2>
-            <p id="sidebarRoleBadge" class="text-[10px] text-emerald-200 font-semibold uppercase tracking-wider">ANGGOTA</p>
+          <div class="min-w-0">
+            <h2 class="font-extrabold text-base text-white leading-tight truncate">WEB ROHIS</h2>
+            <p id="sidebarRoleBadge" class="text-[10px] text-emerald-300 font-bold uppercase tracking-wider truncate">ANGGOTA</p>
           </div>
         </div>
         <button onclick="toggleSidebar()" class="md:hidden text-emerald-200 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -106,7 +109,7 @@
         <button onclick="navigate('absen')" data-page="absen" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-qrcode w-5 text-center"></i> Absen Code</button>
         <button onclick="navigate('password')" data-page="password" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-key w-5 text-center"></i> Password Akun</button>
 
-        <div id="menu-pengurus-wrapper" class="hidden pt-3 mt-3 border-t border-emerald-800 space-y-1">
+        <div id="menu-pengurus-wrapper" class="hidden pt-3 mt-3 border-t border-emerald-800/80 space-y-1">
           <p class="px-3 text-[10px] font-bold text-emerald-300/80 uppercase tracking-wider mb-1">Menu Pengurus</p>
           <button onclick="navigate('kas')" data-page="kas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-money-bill-wave w-5 text-center"></i> Tunggakan Kas</button>
           <button onclick="navigate('pengurus-kode')" data-page="pengurus-kode" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-plus-square w-5 text-center"></i> Buat Kode Absen</button>
@@ -116,17 +119,18 @@
       </nav>
 
       <div class="mt-3 p-2">
-        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-sm font-semibold transition shadow">
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-sm font-bold transition shadow">
           <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
         </button>
       </div>
     </aside>
 
+    <!-- KONTEN UTAMA -->
     <div class="flex-1 md:ml-64 flex flex-col min-h-screen w-full overflow-x-hidden">
-      <header class="bg-white border-b border-slate-200 px-4 sm:px-7 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+      <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-7 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         <div class="flex items-center gap-3 min-w-0">
           <button onclick="toggleSidebar()" class="md:hidden text-emerald-800 text-xl p-1"><i class="fa-solid fa-bars"></i></button>
-          <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-800 truncate">Dashboard</h2>
+          <h2 id="pageTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 truncate">Dashboard</h2>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
           <button onclick="refreshAllData()" title="Refresh Data" class="w-9 h-9 bg-emerald-50 border border-emerald-100 text-emerald-700 hover:bg-emerald-100 rounded-full flex items-center justify-center transition">
@@ -136,7 +140,7 @@
             <p id="headerUserName" class="text-sm font-bold text-slate-800">-</p>
             <p id="headerUserJabatan" class="text-[11px] text-slate-500">-</p>
           </div>
-          <button onclick="openProfileModal()" title="Profil Saya" class="w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center font-bold text-sm transition cursor-pointer shadow-sm">
+          <button onclick="openProfileModal()" title="Profil Saya" class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white flex items-center justify-center font-bold text-sm transition cursor-pointer shadow-md">
             <i class="fa-solid fa-user"></i>
           </button>
         </div>
@@ -152,7 +156,6 @@
         <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-id-card text-emerald-600 mr-2"></i>Profil Saya</h3>
         <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
-      <!-- Ringkasan Tunggakan Kas Pribadi -->
       <div id="profileKasContainer" class="mb-4"></div>
       <form onsubmit="saveMyProfile(event)" class="space-y-3 text-sm">
         <div><label class="text-xs font-semibold text-slate-500">Nama Lengkap</label><input id="profNama" required class="w-full border p-2.5 rounded-xl mt-1"></div>
@@ -210,6 +213,34 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT PROFIL KEPENGURUSAN (KHUSUS ADMIN) -->
+  <div id="editKepengurusanModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-pen-to-square text-emerald-600 mr-2"></i>Edit Profil Kepengurusan</h3>
+        <button onclick="document.getElementById('editKepengurusanModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="saveProfilKepengurusan(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs font-bold text-slate-600">Visi</label>
+          <textarea id="kpVisiInput" required rows="3" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Misi (1 baris = 1 poin)</label>
+          <textarea id="kpMisiInput" required rows="4" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Prinsip Kepengurusan (pisahkan dengan koma)</label>
+          <textarea id="kpPrinsipInput" required rows="2" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('editKepengurusanModal').classList.add('hidden')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
+          <button type="submit" class="flex-1 btn-primary py-2.5 rounded-xl">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // WAJIB GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (BERAKHIRAN /exec)
@@ -227,13 +258,13 @@
 
     let currentUser = null;
     let currentPage = 'dashboard';
-    let appData = { users: [], proker: [], jadwal: [], aspirasi: [], keuangan: [], kas: [], absenKode: [], absenLog: [], historyLogin: [], dokumen: [], settings: {} };
+    let appData = { users: [], proker: [], jadwal: [], aspirasi: [], keuangan: [], kas: [], absenKode: [], absenLog: [], historyLogin: [], settings: {} };
 
     function showLoader(show) { document.getElementById('loader').classList.toggle('hidden', !show); }
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
-      toast.className = `fixed top-5 right-5 z-50 px-5 py-3 rounded-xl shadow-lg text-white font-medium text-sm transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      toast.className = `fixed top-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 3200);
     }
@@ -246,6 +277,8 @@
       else { inp.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
     }
     function isPengurus() { return currentUser && ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(currentUser.Role).toUpperCase()); }
+    function isAdmin() { return currentUser && String(currentUser.Role).toUpperCase() === 'ADMIN'; }
+    function isAdminOrSekretaris() { return currentUser && ['ADMIN', 'SEKRETARIS'].includes(String(currentUser.Role).toUpperCase()); }
     function canEditModule(moduleName) {
       if (!currentUser) return false;
       const role = String(currentUser.Role).toUpperCase();
@@ -254,15 +287,24 @@
       return izin === 'ALL' || izin.split(',').map(s => s.trim()).includes(moduleName.toUpperCase());
     }
 
+    // ==================== LOGO GLOBAL (TAMPIL DI SEMUA ANGGOTA) ====================
     function applySavedLogo() {
-      const serverLogo = appData.settings && appData.settings.custom_logo ? appData.settings.custom_logo : '';
-      const savedLogo = serverLogo || localStorage.getItem('rohis_custom_logo');
-      if (savedLogo) {
-        document.getElementById('sidebarCustomLogo').src = savedLogo;
-        document.getElementById('sidebarCustomLogo').classList.remove('hidden');
-        document.getElementById('sidebarDefaultLogoIcon').classList.add('hidden');
+      const serverLogo = appData.settings && appData.settings.custom_logo ? String(appData.settings.custom_logo).trim() : '';
+      const localLogo = localStorage.getItem('rohis_custom_logo') || '';
+      const logoSrc = serverLogo || localLogo;
+      const img = document.getElementById('sidebarCustomLogo');
+      const icon = document.getElementById('sidebarDefaultLogoIcon');
+      if (logoSrc && img && icon) {
+        img.src = logoSrc;
+        img.classList.remove('hidden');
+        icon.classList.add('hidden');
+        img.onerror = () => {
+          img.classList.add('hidden');
+          icon.classList.remove('hidden');
+        };
       }
     }
+
     function handleLogoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -287,6 +329,7 @@
       reader.readAsDataURL(file);
     }
 
+    // ==================== LOGIN & SINKRONISASI DATA ====================
     document.getElementById('loginForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const username = document.getElementById('loginUsername').value.trim();
@@ -303,11 +346,11 @@
         document.getElementById('headerUserJabatan').textContent = `${currentUser.Jabatan || '-'} • ${currentUser.Role || '-'}`;
         document.getElementById('sidebarRoleBadge').textContent = currentUser.Role || 'ANGGOTA';
         document.getElementById('menu-pengurus-wrapper').classList.toggle('hidden', !isPengurus());
-        document.getElementById('adminLogoUploadBtn').classList.toggle('hidden', String(currentUser.Role).toUpperCase() !== 'ADMIN');
+        document.getElementById('adminLogoUploadBtn').classList.toggle('hidden', !isAdmin());
         applySavedLogo();
         navigate('dashboard');
         showToast("Assalamu'alaikum, " + (currentUser.Nama || currentUser.Username) + '!');
-        refreshAllData(true);
+        await refreshAllData(true);
       } catch (err) {
         showLoader(false);
         showToast('Gagal terhubung ke API: ' + err.message, 'error');
@@ -329,6 +372,7 @@
         if (!silent) showLoader(false);
         if (res && res.success) {
           appData = res;
+          if (!appData.settings) appData.settings = {};
           if (currentUser) {
             const updated = (appData.users || []).find(u => String(u.ID) === String(currentUser.ID));
             if (updated) {
@@ -337,6 +381,7 @@
               document.getElementById('headerUserJabatan').textContent = `${currentUser.Jabatan} • ${currentUser.Role}`;
             }
           }
+          // Sinkronkan logo global setiap kali data selesai dimuat
           applySavedLogo();
           navigate(currentPage);
         }
@@ -346,6 +391,7 @@
       }
     }
 
+    // ==================== MODAL PROFIL SAYA ====================
     function openProfileModal() {
       const dbUser = (appData.users || []).find(u => String(u.ID) === String(currentUser.ID));
       const d = dbUser ? { ...currentUser, ...dbUser } : currentUser;
@@ -356,7 +402,6 @@
       document.getElementById('profNo').value = d.No_Pribadi || '';
       document.getElementById('profOrtu').value = d.No_Ortu || '';
 
-      // Tampilkan tunggakan kas khusus milik user ini
       const myKas = (appData.kas || []).filter(k =>
         String(k.Nama || '').trim().toLowerCase() === String(d.Nama || '').trim().toLowerCase()
       );
@@ -379,7 +424,6 @@
             </div>`;
         }
       }
-
       document.getElementById('profileModal').classList.remove('hidden');
     }
     function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
@@ -433,6 +477,7 @@
       if (res.success) { closeEditUserModal(); refreshAllData(); }
     }
 
+    // ==================== NAVIGASI ====================
     function navigate(page) {
       currentPage = page;
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
@@ -473,11 +518,21 @@
       }
     }
 
+    // ==================== 1. DASHBOARD (HADIST, JADWAL, SALDO KAS, KUIS, KALENDER) ====================
+    const HADIST_HARIAN = [
+      { text: 'Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.', src: 'HR. Ahmad & Thabrani' },
+      { text: 'Menuntut ilmu itu wajib atas setiap Muslim.', src: 'HR. Ibnu Majah' },
+      { text: 'Senyummu di hadapan saudaramu adalah sedekah.', src: 'HR. Tirmidzi' },
+      { text: 'Sesungguhnya amal itu tergantung pada niatnya.', src: 'HR. Bukhari & Muslim' },
+      { text: 'Kebersihan adalah sebagian dari iman.', src: 'HR. Muslim' }
+    ];
+
     function renderDashboard(el) {
       const masuk = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'MASUK').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const saldo = masuk - keluar;
       const now = new Date();
+      const hadist = HADIST_HARIAN[now.getDate() % HADIST_HARIAN.length];
       const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
       const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
       const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -486,61 +541,329 @@
       for (let d = 1; d <= daysInMonth; d++) {
         calCells += `<div class="h-7 w-7 mx-auto flex items-center justify-center rounded-full text-[11px] font-semibold ${d === now.getDate() ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'text-slate-600'}">${d}</div>`;
       }
+
       el.innerHTML = `
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <div class="xl:col-span-8 space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="rohis-card p-5"><p class="text-xs text-slate-400">Anggota Aktif</p><p class="text-2xl font-extrabold text-slate-800 mt-1">${(appData.users || []).length} Siswa</p></div>
-              <div class="rohis-card p-5"><p class="text-xs text-slate-400">Program Kerja</p><p class="text-2xl font-extrabold text-slate-800 mt-1">${(appData.proker || []).length} Proker</p></div>
-              <div class="rohis-card p-5"><p class="text-xs text-slate-400">Saldo Kas</p><p class="text-xl font-extrabold text-emerald-700 mt-1">${formatRupiah(saldo)}</p></div>
-            </div>
-            <div class="rohis-card p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h4 class="font-bold text-base text-slate-800">Jadwal Terdekat</h4>
-                <button onclick="navigate('jadwal')" class="text-xs font-bold text-emerald-700 hover:underline">Semua</button>
+        <div class="space-y-5">
+          <!-- 1. HADIST PILIHAN HARIAN -->
+          <div class="hadist-bg rounded-2xl p-6 sm:p-7 text-white shadow-lg relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+              <div class="max-w-3xl">
+                <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-quote-left"></i> Hadist Pilihan Hari Ini</span>
+                <p class="text-lg sm:text-xl font-bold leading-relaxed">“${hadist.text}”</p>
+                <p class="text-xs font-semibold text-emerald-100 mt-2">— ${hadist.src}</p>
               </div>
-              <div class="space-y-2">${(appData.jadwal || []).slice(0, 4).map(j => `<div class="flex justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50/50 transition"><div><p class="font-bold text-sm">${j.Kegiatan}</p><p class="text-xs text-slate-500">${j.Tempat} • ${j.Waktu}</p></div><span class="text-xs font-bold text-emerald-700">${j.Tanggal}</span></div>`).join('') || '<p class="text-xs text-slate-400">Belum ada jadwal.</p>'}</div>
-            </div>
-            <!-- Banner Kuis Islami di Dashboard -->
-            <div class="rohis-card p-5 bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-md flex-shrink-0">
-                  <i class="fa-solid fa-brain"></i>
-                </div>
-                <div>
-                  <h4 class="font-extrabold text-sm text-emerald-950">Kuis Islami Mingguan</h4>
-                  <p class="text-xs text-emerald-800/80 mt-0.5">Uji wawasan keislaman & sejarah Islam secara interaktif!</p>
-                </div>
+              <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl flex-shrink-0">
+                <i class="fa-solid fa-book-quran"></i>
               </div>
-              <button onclick="navigate('kuis')" class="btn-primary px-5 py-2.5 rounded-xl text-xs whitespace-nowrap">
-                <i class="fa-solid fa-play mr-1"></i> Mulai Kuis
-              </button>
             </div>
           </div>
-          <div class="xl:col-span-4 space-y-5">
-            <div class="rohis-dark-card p-6">
-              <h4 class="font-extrabold text-lg mb-1">Portal ROHIS</h4>
-              <p class="text-xs text-emerald-100 mb-4">${currentUser ? currentUser.Jabatan + ' (' + currentUser.Role + ')' : '-'}</p>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="openProfileModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2 rounded-lg text-xs transition shadow">Profil Saya</button>
-                <button onclick="navigate('profil-kepengurusan')" class="bg-emerald-600/60 hover:bg-emerald-600 text-white border border-emerald-400/40 font-bold px-4 py-2 rounded-lg text-xs transition">Struktur 2026/2027</button>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-8 space-y-5">
+              <!-- 2. JADWAL TERDEKAT -->
+              <div class="rohis-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-calendar-days text-emerald-600 mr-1.5"></i> Jadwal Terdekat</h4>
+                  <button onclick="navigate('jadwal')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat Semua →</button>
+                </div>
+                <div class="space-y-2.5">
+                  ${(appData.jadwal || []).slice(0, 4).map(j => `
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/40 transition">
+                      <div>
+                        <p class="font-bold text-sm text-slate-800">${j.Kegiatan}</p>
+                        <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>${j.Tempat} • <i class="fa-regular fa-clock ml-1 mr-1"></i>${j.Waktu}</p>
+                      </div>
+                      <span class="badge bg-emerald-100 text-emerald-800">${j.Tanggal}</span>
+                    </div>
+                  `).join('') || '<p class="text-xs text-slate-400 text-center py-4">Belum ada jadwal kegiatan terdekat.</p>'}
+                </div>
+              </div>
+
+              <!-- 3. SALDO KAS & RINGKASAN -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="rohis-dark-card p-5 sm:col-span-1">
+                  <p class="text-[11px] font-semibold text-emerald-100 uppercase"><i class="fa-solid fa-wallet mr-1"></i> Saldo Kas</p>
+                  <p class="text-xl font-extrabold text-white mt-1">${formatRupiah(saldo)}</p>
+                  <button onclick="navigate('keuangan')" class="text-[11px] text-emerald-100 underline mt-2 inline-block">Lihat Keuangan →</button>
+                </div>
+                <div class="rohis-card p-5">
+                  <p class="text-[11px] font-semibold text-slate-400 uppercase"><i class="fa-solid fa-users text-emerald-600 mr-1"></i> Anggota Aktif</p>
+                  <p class="text-2xl font-extrabold text-slate-800 mt-1">${(appData.users || []).length} Siswa</p>
+                </div>
+                <div class="rohis-card p-5">
+                  <p class="text-[11px] font-semibold text-slate-400 uppercase"><i class="fa-solid fa-list-check text-teal-600 mr-1"></i> Program Kerja</p>
+                  <p class="text-2xl font-extrabold text-slate-800 mt-1">${(appData.proker || []).length} Proker</p>
+                </div>
+              </div>
+
+              <!-- 4. KUIS ISLAMI -->
+              <div class="rohis-card p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-md flex-shrink-0">
+                    <i class="fa-solid fa-brain"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-extrabold text-base text-emerald-950">Kuis Islami Interaktif</h4>
+                    <p class="text-xs text-emerald-800/80 mt-0.5">Uji wawasan keislamanmu! Ada ${(getQuizList()).length} soal siap dimainkan.</p>
+                  </div>
+                </div>
+                <button onclick="navigate('kuis')" class="btn-primary px-6 py-2.5 rounded-xl text-xs whitespace-nowrap">
+                  <i class="fa-solid fa-play mr-1"></i> Mulai Kuis
+                </button>
               </div>
             </div>
-            <div class="rohis-card p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h4 class="font-bold text-sm text-slate-800">${monthNames[now.getMonth()]} ${now.getFullYear()}</h4>
-                <span class="badge bg-emerald-100 text-emerald-800">Hari ini</span>
+
+            <!-- KOLOM KANAN: KALENDER & PROFIL -->
+            <div class="xl:col-span-4 space-y-5">
+              <div class="rohis-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-bold text-sm text-slate-800">${monthNames[now.getMonth()]} ${now.getFullYear()}</h4>
+                  <span class="badge bg-emerald-100 text-emerald-800">Hari ini</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-2">
+                  <div>M</div><div>S</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div>
+                </div>
+                <div class="grid grid-cols-7 gap-y-1.5 text-center">${calCells}</div>
               </div>
-              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-2">
-                <div>M</div><div>S</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div>
+
+              <div class="rohis-card p-5">
+                <h4 class="font-bold text-sm text-slate-800 mb-3">Akses Cepat</h4>
+                <div class="space-y-2">
+                  <button onclick="openProfileModal()" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">
+                    <span><i class="fa-solid fa-id-card text-emerald-600 mr-2"></i>Profil & Tunggakan Saya</span><i class="fa-solid fa-chevron-right text-slate-300"></i>
+                  </button>
+                  <button onclick="navigate('profil-kepengurusan')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">
+                    <span><i class="fa-solid fa-sitemap text-teal-600 mr-2"></i>Struktur Pengurus 2026/2027</span><i class="fa-solid fa-chevron-right text-slate-300"></i>
+                  </button>
+                  <button onclick="navigate('absen')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">
+                    <span><i class="fa-solid fa-qrcode text-amber-600 mr-2"></i>Input Kode Absen</span><i class="fa-solid fa-chevron-right text-slate-300"></i>
+                  </button>
+                </div>
               </div>
-              <div class="grid grid-cols-7 gap-y-1.5 text-center">${calCells}</div>
             </div>
           </div>
         </div>
       `;
     }
 
+    // ==================== 2. PROFIL KEPENGURUSAN 2026/2027 (+ EDIT ADMIN) ====================
+    const DEFAULT_KEPENGURUSAN = {
+      visi: 'Menjadikan Ekstrakurikuler Rohani Islam (ROHIS) SMAN 1 Jonggol sebagai wadah pembinaan generasi muda Islam yang beriman, bertakwa, berakhlak mulia, berilmu, serta memberi manfaat nyata bagi sekolah dan masyarakat.',
+      misi: [
+        'Menanamkan nilai-nilai Al-Qur’an dan As-Sunnah dalam kehidupan sehari-hari siswa.',
+        'Menyelenggarakan kajian, pelatihan, dan kegiatan keislaman yang kreatif serta relevan.',
+        'Membangun budaya akhlakul karimah, ukhuwah islamiyah, dan kepedulian sosial di lingkungan sekolah.',
+        'Meningkatkan kapasitas kepemimpinan dan manajemen organisasi pengurus ROHIS secara profesional.'
+      ],
+      prinsip: ['Ikhlas karena Allah SWT', 'Amanah & Bertanggung Jawab', 'Disiplin & Tepat Waktu', 'Saling Menghargai & Bermusyawarah', 'Cepat Tanggap & Solutif']
+    };
+
+    function getKepengurusanData() {
+      try {
+        if (appData.settings && appData.settings.profil_kepengurusan) {
+          return JSON.parse(appData.settings.profil_kepengurusan);
+        }
+      } catch (e) {}
+      return DEFAULT_KEPENGURUSAN;
+    }
+
+    function openEditKepengurusanModal() {
+      const data = getKepengurusanData();
+      document.getElementById('kpVisiInput').value = data.visi || '';
+      document.getElementById('kpMisiInput').value = (data.misi || []).join('\n');
+      document.getElementById('kpPrinsipInput').value = (data.prinsip || []).join(', ');
+      document.getElementById('editKepengurusanModal').classList.remove('hidden');
+    }
+
+    async function saveProfilKepengurusan(e) {
+      e.preventDefault();
+      const obj = {
+        visi: document.getElementById('kpVisiInput').value.trim(),
+        misi: document.getElementById('kpMisiInput').value.split('\n').map(s => s.trim()).filter(Boolean),
+        prinsip: document.getElementById('kpPrinsipInput').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'profil_kepengurusan', value: JSON.stringify(obj) });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.profil_kepengurusan = JSON.stringify(obj);
+        document.getElementById('editKepengurusanModal').classList.add('hidden');
+        renderProfilKepengurusan(document.getElementById('mainContent'));
+      }
+    }
+
+    function renderProfilKepengurusan(el) {
+      const kp = getKepengurusanData();
+      const pengurus = (appData.users || []).filter(u => ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(u.Role || '').toUpperCase()));
+      const pilarList = [
+        { title: 'Aqidah', desc: 'Menguatkan iman dan tauhid sebagai fondasi utama.', icon: 'fa-star-and-crescent', color: 'bg-emerald-100 text-emerald-700' },
+        { title: 'Ibadah', desc: 'Membiasakan sholat tepat waktu, tilawah, dan dzikir.', icon: 'fa-mosque', color: 'bg-teal-100 text-teal-700' },
+        { title: 'Akhlak', desc: 'Meneladani adab dan budi pekerti Rasulullah SAW.', icon: 'fa-heart', color: 'bg-amber-100 text-amber-700' },
+        { title: 'Ilmu', desc: 'Semangat belajar ilmu agama dan ilmu umum.', icon: 'fa-book-open', color: 'bg-sky-100 text-sky-700' },
+        { title: 'Ukhuwah', desc: 'Mempererat persaudaraan dan solidaritas sesama.', icon: 'fa-people-group', color: 'bg-indigo-100 text-indigo-700' }
+      ];
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="rohis-dark-card p-6 sm:p-8 text-center relative">
+            ${isAdmin() ? `<button onclick="openEditKepengurusanModal()" class="absolute top-4 right-4 bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-3.5 py-2 rounded-xl text-xs shadow transition"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit Profil</button>` : ''}
+            <span class="badge bg-white/20 text-white mb-2">PERIODE 2026 / 2027</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">Profil Kepengurusan ROHIS</h2>
+            <p class="text-sm text-emerald-100 mt-1">SMA Negeri 1 Jonggol • Melanjutkan Amanah, Meneguhkan Akhlak</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="rohis-card p-6">
+              <h3 class="font-extrabold text-lg text-slate-800 mb-3"><i class="fa-solid fa-eye text-emerald-600 mr-2"></i>Visi</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">${kp.visi}</p>
+            </div>
+            <div class="rohis-card p-6">
+              <h3 class="font-extrabold text-lg text-slate-800 mb-3"><i class="fa-solid fa-bullseye text-teal-600 mr-2"></i>Misi</h3>
+              <ul class="space-y-2 text-sm text-slate-600">
+                ${(kp.misi || []).map((m, i) => `<li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">${i + 1}</span><span>${m}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-columns text-emerald-600 mr-1.5"></i> 5 Pilar ROHIS</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              ${pilarList.map(p => `<div class="rohis-card p-4 text-center"><div class="w-12 h-12 mx-auto rounded-2xl ${p.color} flex items-center justify-center text-xl mb-3"><i class="fa-solid ${p.icon}"></i></div><h4 class="font-bold text-sm text-slate-800">${p.title}</h4><p class="text-xs text-slate-500 mt-1">${p.desc}</p></div>`).join('')}
+            </div>
+          </div>
+          <div class="rohis-card p-6">
+            <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-compass text-emerald-600 mr-1.5"></i> Prinsip Kepengurusan</h3>
+            <div class="flex flex-wrap gap-2.5">
+              ${(kp.prinsip || []).map(pr => `<span class="px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-check-circle text-emerald-600 mr-1.5"></i>${pr}</span>`).join('')}
+            </div>
+          </div>
+          <div class="rohis-card p-6">
+            <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-sitemap text-emerald-600 mr-1.5"></i> Struktur Pengurus 2026/2027</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${pengurus.map(u => `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3.5"><div class="w-11 h-11 rounded-full bg-emerald-700 text-white font-extrabold flex items-center justify-center flex-shrink-0">${String(u.Nama || 'P').charAt(0).toUpperCase()}</div><div class="min-w-0"><p class="font-bold text-sm text-slate-800 truncate">${u.Nama}</p><p class="text-xs font-semibold text-emerald-700">${u.Jabatan}</p><p class="text-[11px] text-slate-400">Kelas ${u.Kelas} • Divisi ${u.Divisi}</p></div></div>`).join('') || '<p class="text-sm text-slate-400">Data pengurus akan tampil otomatis dari database.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 3. KUIS ISLAMI (+ TAMBAH SOAL ADMIN & SEKRETARIS) ====================
+    const DEFAULT_QUIZ = [
+      { q: 'Berapakah jumlah rukun Islam?', opts: ['3', '4', '5', '6'], ans: 2, exp: 'Rukun Islam ada 5: Syahadat, Sholat, Zakat, Puasa, dan Haji bagi yang mampu.' },
+      { q: 'Surat pertama dalam Al-Qur’an adalah...', opts: ['Al-Baqarah', 'Al-Fatihah', 'An-Nas', 'Al-Ikhlas'], ans: 1, exp: 'Surat Al-Fatihah adalah surat pembuka (Ummul Kitab) dalam Al-Qur’an.' },
+      { q: 'Malaikat yang bertugas menyampaikan wahyu adalah...', opts: ['Mikail', 'Israfil', 'Jibril', 'Izrail'], ans: 2, exp: 'Malaikat Jibril bertugas menyampaikan wahyu kepada para nabi dan rasul.' },
+      { q: 'Jumlah rakaat sholat Maghrib adalah...', opts: ['2 rakaat', '3 rakaat', '4 rakaat', '5 rakaat'], ans: 1, exp: 'Sholat Maghrib terdiri dari 3 rakaat.' },
+      { q: 'Kitab suci yang diturunkan kepada Nabi Muhammad SAW adalah...', opts: ['Taurat', 'Zabur', 'Injil', 'Al-Qur’an'], ans: 3, exp: 'Al-Qur’an diturunkan kepada Nabi Muhammad SAW sebagai pedoman umat manusia.' }
+    ];
+    let quizIdx = 0, quizScore = 0, quizAnswered = false;
+
+    function getQuizList() {
+      try {
+        if (appData.settings && appData.settings.custom_quiz) {
+          const parsed = JSON.parse(appData.settings.custom_quiz);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_QUIZ;
+    }
+
+    async function submitNewQuiz(e) {
+      e.preventDefault();
+      const list = [...getQuizList()];
+      list.push({
+        q: document.getElementById('qzPertanyaan').value.trim(),
+        opts: [
+          document.getElementById('qzOptA').value.trim(),
+          document.getElementById('qzOptB').value.trim(),
+          document.getElementById('qzOptC').value.trim(),
+          document.getElementById('qzOptD').value.trim()
+        ],
+        ans: Number(document.getElementById('qzAns').value),
+        exp: document.getElementById('qzExp').value.trim() || 'Jawaban benar.'
+      });
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'custom_quiz', value: JSON.stringify(list) });
+      showLoader(false);
+      showToast(res.success ? 'Soal kuis baru berhasil ditambahkan!' : res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.custom_quiz = JSON.stringify(list);
+        e.target.reset();
+        renderKuis(document.getElementById('mainContent'));
+      }
+    }
+
+    function renderKuis(el) {
+      const questions = getQuizList();
+      const addFormHtml = isAdminOrSekretaris() ? `
+        <div class="max-w-2xl mx-auto rohis-card p-6 mt-6">
+          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1.5"></i> Tambah Soal Kuis Baru (Admin & Sekretaris)</h3>
+          <form onsubmit="submitNewQuiz(event)" class="space-y-3 text-sm">
+            <input id="qzPertanyaan" required placeholder="Tulis pertanyaan..." class="w-full border p-2.5 rounded-xl">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="qzOptA" required placeholder="Pilihan A" class="border p-2.5 rounded-xl">
+              <input id="qzOptB" required placeholder="Pilihan B" class="border p-2.5 rounded-xl">
+              <input id="qzOptC" required placeholder="Pilihan C" class="border p-2.5 rounded-xl">
+              <input id="qzOptD" required placeholder="Pilihan D" class="border p-2.5 rounded-xl">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select id="qzAns" class="border p-2.5 rounded-xl bg-white">
+                <option value="0">Jawaban Benar: A</option>
+                <option value="1">Jawaban Benar: B</option>
+                <option value="2">Jawaban Benar: C</option>
+                <option value="3">Jawaban Benar: D</option>
+              </select>
+              <input id="qzExp" placeholder="Pembahasan singkat (opsional)" class="border p-2.5 rounded-xl">
+            </div>
+            <button type="submit" class="btn-primary px-5 py-2.5 rounded-xl text-xs">Simpan Soal</button>
+          </form>
+        </div>` : '';
+
+      if (quizIdx >= questions.length) {
+        el.innerHTML = `
+          <div class="max-w-lg mx-auto rohis-card p-8 text-center">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-trophy"></i></div>
+            <h3 class="text-2xl font-extrabold text-slate-800">MasyaAllah, Selesai!</h3>
+            <p class="text-sm text-slate-500 mt-1">Skor Anda:</p>
+            <p class="text-5xl font-extrabold text-emerald-600 my-4">${quizScore} / ${questions.length}</p>
+            <button onclick="quizIdx=0;quizScore=0;quizAnswered=false;renderKuis(document.getElementById('mainContent'))" class="btn-primary px-6 py-3 rounded-xl text-sm"><i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Kuis</button>
+          </div>${addFormHtml}`;
+        return;
+      }
+      const item = questions[quizIdx];
+      el.innerHTML = `
+        <div class="max-w-2xl mx-auto rohis-card p-6 sm:p-8">
+          <div class="flex justify-between items-center mb-4">
+            <span class="badge bg-emerald-100 text-emerald-800">Soal ${quizIdx + 1} dari ${questions.length}</span>
+            <span class="text-xs font-bold text-slate-500">Skor: ${quizScore}</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-800 mb-5">${item.q}</h3>
+          <div class="space-y-3">
+            ${item.opts.map((opt, idx) => `
+              <button onclick="answerQuiz(${idx})" class="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 font-semibold text-sm transition flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center">${String.fromCharCode(65 + idx)}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="quizFeedback" class="hidden mt-5 p-4 rounded-xl text-sm"></div>
+        </div>${addFormHtml}`;
+    }
+
+    function answerQuiz(selected) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const questions = getQuizList();
+      const item = questions[quizIdx];
+      const isRight = selected === item.ans;
+      if (isRight) quizScore++;
+      const fb = document.getElementById('quizFeedback');
+      fb.className = `mt-5 p-4 rounded-xl text-sm ${isRight ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+      fb.innerHTML = `<p class="font-bold mb-1">${isRight ? '✅ Jawaban Benar!' : '❌ Kurang Tepat.'}</p><p class="text-xs mb-3">${item.exp}</p><button onclick="quizIdx++;quizAnswered=false;renderKuis(document.getElementById('mainContent'))" class="btn-primary px-5 py-2 rounded-lg text-xs">${quizIdx + 1 < questions.length ? 'Soal Berikutnya →' : 'Lihat Hasil'}</button>`;
+      fb.classList.remove('hidden');
+    }
+
+    // ==================== MENU LAINNYA ====================
     function renderProker(el) {
       const canAdd = canEditModule('PROKER');
       el.innerHTML = `<div class="space-y-5">
@@ -561,146 +884,6 @@
       </div>`;
     }
     async function submitJadwal(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Jadwal', rowArray: ['JD' + Date.now(), document.getElementById('jdTanggal').value, document.getElementById('jdWaktu').value.trim(), document.getElementById('jdKegiatan').value.trim(), document.getElementById('jdTempat').value.trim(), '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
-
-    function renderProfilKepengurusan(el) {
-      const pengurus = (appData.users || []).filter(u => ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(u.Role || '').toUpperCase()));
-      const misiList = [
-        'Menanamkan nilai-nilai Al-Qur’an dan As-Sunnah dalam kehidupan sehari-hari siswa.',
-        'Menyelenggarakan kajian, pelatihan, dan kegiatan keislaman yang kreatif serta relevan.',
-        'Membangun budaya akhlakul karimah, ukhuwah islamiyah, dan kepedulian sosial di lingkungan sekolah.',
-        'Meningkatkan kapasitas kepemimpinan dan manajemen organisasi pengurus ROHIS secara profesional.'
-      ];
-      const pilarList = [
-        { title: 'Aqidah', desc: 'Menguatkan iman dan tauhid sebagai fondasi utama.', icon: 'fa-star-and-crescent', color: 'bg-emerald-100 text-emerald-700' },
-        { title: 'Ibadah', desc: 'Membiasakan sholat tepat waktu, tilawah, dan dzikir.', icon: 'fa-mosque', color: 'bg-teal-100 text-teal-700' },
-        { title: 'Akhlak', desc: 'Meneladani adab dan budi pekerti Rasulullah SAW.', icon: 'fa-heart', color: 'bg-amber-100 text-amber-700' },
-        { title: 'Ilmu', desc: 'Semangat belajar ilmu agama dan ilmu umum.', icon: 'fa-book-open', color: 'bg-sky-100 text-sky-700' },
-        { title: 'Ukhuwah', desc: 'Mempererat persaudaraan dan solidaritas sesama.', icon: 'fa-people-group', color: 'bg-indigo-100 text-indigo-700' }
-      ];
-      const prinsipList = ['Ikhlas karena Allah SWT', 'Amanah & Bertanggung Jawab', 'Disiplin & Tepat Waktu', 'Saling Menghargai & Bermusyawarah', 'Cepat Tanggap & Solutif'];
-
-      el.innerHTML = `
-        <div class="space-y-6">
-          <div class="rohis-dark-card p-6 sm:p-8 text-center">
-            <span class="badge bg-white/20 text-white mb-2">PERIODE 2026 / 2027</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold">Profil Kepengurusan ROHIS</h2>
-            <p class="text-sm text-emerald-100 mt-1">SMA Negeri 1 Jonggol • Melanjutkan Amanah, Meneguhkan Akhlak</p>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="rohis-card p-6">
-              <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-eye"></i></div>
-                <h3 class="font-extrabold text-lg text-slate-800">Visi</h3>
-              </div>
-              <p class="text-sm text-slate-600 leading-relaxed">
-                Menjadikan Ekstrakurikuler Rohani Islam (ROHIS) SMAN 1 Jonggol sebagai wadah pembinaan generasi muda Islam yang beriman, bertakwa, berakhlak mulia, berilmu, serta memberi manfaat nyata bagi sekolah dan masyarakat.
-              </p>
-            </div>
-            <div class="rohis-card p-6">
-              <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></div>
-                <h3 class="font-extrabold text-lg text-slate-800">Misi</h3>
-              </div>
-              <ul class="space-y-2 text-sm text-slate-600">
-                ${misiList.map((m, i) => `<li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">${i + 1}</span><span>${m}</span></li>`).join('')}
-              </ul>
-            </div>
-          </div>
-
-          <div>
-            <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-columns text-emerald-600 mr-1.5"></i> 5 Pilar ROHIS</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              ${pilarList.map(p => `
-                <div class="rohis-card p-4 text-center">
-                  <div class="w-12 h-12 mx-auto rounded-2xl ${p.color} flex items-center justify-center text-xl mb-3"><i class="fa-solid ${p.icon}"></i></div>
-                  <h4 class="font-bold text-sm text-slate-800">${p.title}</h4>
-                  <p class="text-xs text-slate-500 mt-1">${p.desc}</p>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="rohis-card p-6">
-            <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-compass text-emerald-600 mr-1.5"></i> Prinsip Kepengurusan</h3>
-            <div class="flex flex-wrap gap-2.5">
-              ${prinsipList.map(pr => `<span class="px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-check-circle text-emerald-600 mr-1.5"></i>${pr}</span>`).join('')}
-            </div>
-          </div>
-
-          <div class="rohis-card p-6">
-            <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-sitemap text-emerald-600 mr-1.5"></i> Struktur Pengurus 2026/2027</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${pengurus.map(u => `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3.5 hover:border-emerald-300 transition">
-                  <div class="w-11 h-11 rounded-full bg-emerald-700 text-white font-extrabold flex items-center justify-center flex-shrink-0">${String(u.Nama || 'P').charAt(0).toUpperCase()}</div>
-                  <div class="min-w-0">
-                    <p class="font-bold text-sm text-slate-800 truncate">${u.Nama}</p>
-                    <p class="text-xs font-semibold text-emerald-700">${u.Jabatan}</p>
-                    <p class="text-[11px] text-slate-400">Kelas ${u.Kelas} • Divisi ${u.Divisi}</p>
-                  </div>
-                </div>
-              `).join('') || '<p class="text-sm text-slate-400">Data pengurus akan tampil otomatis dari database.</p>'}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    const QUIZ_QUESTIONS = [
-      { q: 'Berapakah jumlah rukun Islam?', opts: ['3', '4', '5', '6'], ans: 2, exp: 'Rukun Islam ada 5: Syahadat, Sholat, Zakat, Puasa, dan Haji bagi yang mampu.' },
-      { q: 'Surat pertama dalam Al-Qur’an adalah...', opts: ['Al-Baqarah', 'Al-Fatihah', 'An-Nas', 'Al-Ikhlas'], ans: 1, exp: 'Surat Al-Fatihah adalah surat pembuka (Ummul Kitab) dalam Al-Qur’an.' },
-      { q: 'Malaikat yang bertugas menyampaikan wahyu adalah...', opts: ['Mikail', 'Israfil', 'Jibril', 'Izrail'], ans: 2, exp: 'Malaikat Jibril bertugas menyampaikan wahyu kepada para nabi dan rasul.' },
-      { q: 'Jumlah rakaat sholat Maghrib adalah...', opts: ['2 rakaat', '3 rakaat', '4 rakaat', '5 rakaat'], ans: 1, exp: 'Sholat Maghrib terdiri dari 3 rakaat.' },
-      { q: 'Kitab suci yang diturunkan kepada Nabi Muhammad SAW adalah...', opts: ['Taurat', 'Zabur', 'Injil', 'Al-Qur’an'], ans: 3, exp: 'Al-Qur’an diturunkan kepada Nabi Muhammad SAW sebagai pedoman umat manusia.' }
-    ];
-    let quizIdx = 0, quizScore = 0, quizAnswered = false;
-
-    function renderKuis(el) {
-      if (quizIdx >= QUIZ_QUESTIONS.length) {
-        el.innerHTML = `
-          <div class="max-w-lg mx-auto rohis-card p-8 text-center">
-            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-trophy"></i></div>
-            <h3 class="text-2xl font-extrabold text-slate-800">MasyaAllah, Selesai!</h3>
-            <p class="text-sm text-slate-500 mt-1">Skor Anda:</p>
-            <p class="text-5xl font-extrabold text-emerald-600 my-4">${quizScore} / ${QUIZ_QUESTIONS.length}</p>
-            <button onclick="quizIdx=0;quizScore=0;quizAnswered=false;renderKuis(document.getElementById('mainContent'))" class="btn-primary px-6 py-3 rounded-xl text-sm">
-              <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Kuis
-            </button>
-          </div>`;
-        return;
-      }
-      const item = QUIZ_QUESTIONS[quizIdx];
-      el.innerHTML = `
-        <div class="max-w-2xl mx-auto rohis-card p-6 sm:p-8">
-          <div class="flex justify-between items-center mb-4">
-            <span class="badge bg-emerald-100 text-emerald-800">Soal ${quizIdx + 1} dari ${QUIZ_QUESTIONS.length}</span>
-            <span class="text-xs font-bold text-slate-500">Skor: ${quizScore}</span>
-          </div>
-          <h3 class="text-lg font-extrabold text-slate-800 mb-5">${item.q}</h3>
-          <div class="space-y-3" id="quizOpts">
-            ${item.opts.map((opt, idx) => `
-              <button onclick="answerQuiz(${idx})" class="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 font-semibold text-sm transition flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center">${String.fromCharCode(65 + idx)}</span>
-                <span>${opt}</span>
-              </button>
-            `).join('')}
-          </div>
-          <div id="quizFeedback" class="hidden mt-5 p-4 rounded-xl text-sm"></div>
-        </div>`;
-    }
-
-    function answerQuiz(selected) {
-      if (quizAnswered) return;
-      quizAnswered = true;
-      const item = QUIZ_QUESTIONS[quizIdx];
-      const isRight = selected === item.ans;
-      if (isRight) quizScore++;
-      const fb = document.getElementById('quizFeedback');
-      fb.className = `mt-5 p-4 rounded-xl text-sm ${isRight ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
-      fb.innerHTML = `<p class="font-bold mb-1">${isRight ? '✅ Jawaban Benar!' : '❌ Kurang Tepat.'}</p><p class="text-xs mb-3">${item.exp}</p><button onclick="quizIdx++;quizAnswered=false;renderKuis(document.getElementById('mainContent'))" class="btn-primary px-5 py-2 rounded-lg text-xs">${quizIdx + 1 < QUIZ_QUESTIONS.length ? 'Soal Berikutnya →' : 'Lihat Hasil'}</button>`;
-      fb.classList.remove('hidden');
-    }
 
     function renderAspirasi(el) {
       const contohList = [
@@ -729,10 +912,7 @@
         <div class="space-y-3">${(appData.aspirasi || []).map(a => `<div class="rohis-card p-5"><span class="badge ${String(a.Kategori).toLowerCase().includes('kritik') ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${a.Kategori}</span><p class="text-sm mt-2">${a.Isi_Aspirasi}</p><p class="text-[11px] text-slate-400 mt-1">${a.Pengirim} • ${a.Tanggal}</p></div>`).join('')}</div>
       </div>`;
     }
-    function fillAspirasiContoh(kat, text) {
-      document.getElementById('aspKategori').value = kat;
-      document.getElementById('aspIsi').value = text;
-    }
+    function fillAspirasiContoh(kat, text) { document.getElementById('aspKategori').value = kat; document.getElementById('aspIsi').value = text; }
     async function submitAspirasi(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Aspirasi', rowArray: ['ASP' + Date.now(), new Date().toISOString().slice(0, 10), currentUser.Nama, document.getElementById('aspKategori').value, document.getElementById('aspIsi').value.trim(), '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
 
     function renderKeuangan(el) {
@@ -741,18 +921,9 @@
       const saldo = masuk - keluar;
       el.innerHTML = `<div class="space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rohis-card p-5 border-l-4 border-l-emerald-500">
-            <p class="text-xs font-semibold text-slate-400 uppercase"><i class="fa-solid fa-arrow-trend-up text-emerald-600 mr-1"></i> Total Pemasukan</p>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${formatRupiah(masuk)}</p>
-          </div>
-          <div class="rohis-card p-5 border-l-4 border-l-rose-500">
-            <p class="text-xs font-semibold text-slate-400 uppercase"><i class="fa-solid fa-arrow-trend-down text-rose-600 mr-1"></i> Total Pengeluaran</p>
-            <p class="text-2xl font-extrabold text-rose-600 mt-1">${formatRupiah(keluar)}</p>
-          </div>
-          <div class="rohis-dark-card p-5">
-            <p class="text-xs font-semibold text-emerald-100 uppercase"><i class="fa-solid fa-wallet mr-1"></i> Saldo Akhir</p>
-            <p class="text-2xl font-extrabold text-white mt-1">${formatRupiah(saldo)}</p>
-          </div>
+          <div class="rohis-card p-5 border-l-4 border-l-emerald-500"><p class="text-xs font-semibold text-slate-400 uppercase"><i class="fa-solid fa-arrow-trend-up text-emerald-600 mr-1"></i> Total Pemasukan</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${formatRupiah(masuk)}</p></div>
+          <div class="rohis-card p-5 border-l-4 border-l-rose-500"><p class="text-xs font-semibold text-slate-400 uppercase"><i class="fa-solid fa-arrow-trend-down text-rose-600 mr-1"></i> Total Pengeluaran</p><p class="text-2xl font-extrabold text-rose-600 mt-1">${formatRupiah(keluar)}</p></div>
+          <div class="rohis-dark-card p-5"><p class="text-xs font-semibold text-emerald-100 uppercase"><i class="fa-solid fa-wallet mr-1"></i> Saldo Akhir</p><p class="text-2xl font-extrabold text-white mt-1">${formatRupiah(saldo)}</p></div>
         </div>
         ${canEditModule('KEUANGAN') ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Catat Transaksi</h3><form onsubmit="submitKeuangan(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="keuTgl" type="date" required class="border p-2.5 rounded-xl"><select id="keuJenis" class="border p-2.5 rounded-xl bg-white"><option>MASUK</option><option>KELUAR</option></select><input id="keuNominal" type="number" required placeholder="Nominal" class="border p-2.5 rounded-xl"><input id="keuKet" required placeholder="Keterangan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
         <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Tanggal</th><th class="p-4">Jenis</th><th class="p-4">Keterangan</th><th class="p-4">Nominal</th></tr></thead><tbody class="divide-y">${(appData.keuangan || []).map(k => `<tr><td class="p-4">${k.Tanggal}</td><td class="p-4"><span class="badge ${k.Jenis === 'MASUK' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${k.Jenis}</span></td><td class="p-4">${k.Keterangan}</td><td class="p-4 font-bold">${formatRupiah(k.Nominal)}</td></tr>`).join('')}</tbody></table></div>
@@ -764,25 +935,6 @@
 
     function renderAbsen(el) { el.innerHTML = `<div class="max-w-lg mx-auto rohis-card p-6 text-center"><h3 class="font-bold text-lg mb-4">Input Kode Absensi</h3><form onsubmit="handleSubmitAbsen(event)" class="space-y-3"><input id="inputKodeAbsen" required placeholder="KODE ABSEN" class="w-full text-center font-bold uppercase border p-3 rounded-xl text-lg"><button type="submit" class="w-full btn-primary py-3 rounded-xl">Kirim Kehadiran</button></form></div>`; }
     async function handleSubmitAbsen(e) { e.preventDefault(); showLoader(true); const res = await callAPI('submitAbsenCode', { kode: document.getElementById('inputKodeAbsen').value.trim().toUpperCase(), user: currentUser }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) { e.target.reset(); refreshAllData(true); } }
-
-    function renderDokumen(el) {
-      el.innerHTML = `<div class="space-y-5">
-        <div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Upload Dokumen ke Google Drive</h3><form onsubmit="submitDokumen(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"><input id="docNama" required placeholder="Nama Dokumen" class="border p-2.5 rounded-xl"><input id="docKategori" required placeholder="Kategori" class="border p-2.5 rounded-xl"><input id="docKet" placeholder="Keterangan" class="border p-2.5 rounded-xl sm:col-span-2"><input id="docFile" type="file" required class="border p-2 rounded-xl sm:col-span-2 bg-white"><button type="submit" class="btn-primary py-2.5 rounded-xl sm:col-span-2">Upload</button></form></div>
-        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama File</th><th class="p-4">Kategori</th><th class="p-4">Pengupload</th><th class="p-4">Link</th></tr></thead><tbody class="divide-y">${(appData.dokumen || []).map(d => `<tr><td class="p-4 font-bold">${d.Nama_File}</td><td class="p-4">${d.Kategori}</td><td class="p-4">${d.Diupload_Oleh}</td><td class="p-4">${d.File_URL ? `<a href="${d.File_URL}" target="_blank" class="text-emerald-700 font-bold underline">Buka</a>` : '-'}</td></tr>`).join('')}</tbody></table></div>
-      </div>`;
-    }
-    function submitDokumen(e) {
-      e.preventDefault();
-      const file = document.getElementById('docFile').files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async ev => {
-        showLoader(true);
-        const res = await callAPI('uploadFileToDrive', { payload: { namaFile: document.getElementById('docNama').value.trim(), kategori: document.getElementById('docKategori').value.trim(), keterangan: document.getElementById('docKet').value.trim() || '-', fileData: ev.target.result.split(',')[1], mimeType: file.type, originalName: file.name, uploader: currentUser.Nama } });
-        showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData();
-      };
-      reader.readAsDataURL(file);
-    }
 
     function renderBuatKode(el) {
       el.innerHTML = `<div class="space-y-5"><div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Buat Kode Absen</h3><form onsubmit="submitKodeAbsen(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm"><input id="kbKode" required placeholder="KODE" class="border p-2.5 rounded-xl uppercase font-bold"><input id="kbTanggal" type="date" required class="border p-2.5 rounded-xl"><input id="kbKegiatan" required placeholder="Kegiatan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Buat</button></form></div><div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Kode</th><th class="p-4">Tanggal</th><th class="p-4">Kegiatan</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.absenKode || []).map(c => `<tr><td class="p-4 font-bold text-emerald-700">${c.Kode}</td><td class="p-4">${c.Tanggal}</td><td class="p-4">${c.Kegiatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${c.Status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
