@@ -1193,8 +1193,107 @@
     }
 
     function getLaporanList() {
-      try { if (appData.settings && appData.settings.custom_laporan) { const p = JSON.parse(appData.settings.custom_laporan); if (Array.isArray(p)) return p; } } catch (e) {}
-      return [];
+      const schoolTemplates = [
+        {
+          id: 'TEMPLATE_LAPORAN_NOV_2026',
+          jenis: 'Laporan Bulanan',
+          nomor: 'LAP-ROHIS/XI/2026',
+          penandatangan: 'Dian Andriana, M.Pd (Pembina ROHIS)',
+          penerima: 'Waka Kesiswaan (Abdul Basori, S.Pd, M.M) & Pelatih (Fasiyah Noor, M.I.Kom)',
+          maksud: 'Laporan Kegiatan Latihan Ekstrakurikuler ROHIS Bulan November 2026',
+          tempat: 'Masjid Sekolah dan Bale Rancage SMAN 1 Jonggol',
+          tanggal: '2026-11-13',
+          tglSelesai: '2026-11-13',
+          catatan: 'Pembina: Dian Andriana, M.Pd | Pelatih: Fasiyah Noor, M.I.Kom | Materi: Cara membuat Program Kerja yang relevan & efisien, logistik sertijab & pelantikan anggota baru. Evaluasi: Seluruh Divisi & BPH merancang Proker relevan dan efisien.',
+          judul: '[Contoh Sekolah] Laporan Bulan November 2026',
+          isi: 'Ekstrakurikuler: ROHIS | Pembina: Dian Andriana, M.Pd | Pelatih: Fasiyah Noor, M.I.Kom | Tempat: Masjid Sekolah & Bale Rancage',
+          pembuat: 'Template Sekolah SMAN 1 Jonggol'
+        },
+        {
+          id: 'TEMPLATE_BA_SERTIJAB_2026',
+          jenis: 'Berita Acara',
+          nomor: 'BA-ROHIS/SERTIJAB/2026',
+          penandatangan: 'Alamsyah (Ketua ROHIS) & Dian Andriana, M.Pd (Pembina ROHIS)',
+          penerima: 'Pengurus ROHIS Periode 2025-2026 ke Periode 2026-2027 (Peserta Hadir: 44 / 62)',
+          maksud: 'Pelantikan Pengurus dan Pengesahan Anggota Baru ROHIS 2026/2027 — "Melanjutkan Amanah, Meneguhkan Akhlak, Membangun Generasi Yang Berilmu Dan Bermanfaat"',
+          tempat: 'Bale Rancage SMA Negeri 1 Jonggol',
+          tanggal: '2026-11-14',
+          tglSelesai: '2026-11-14',
+          catatan: 'Hari/Tanggal: Sabtu, 14 November 2026 | Jumlah Peserta: 62 Orang (X, XI, XII & GPAI) | Hadir: 44 Orang | Penutupan: Pukul 14.00 WIB. Mengetahui: Ketua ROHIS (Alamsyah, NISN. 0096771404) & Pembina ROHIS (Dian Andriana, M.Pd., NIP. 1982052023212016).',
+          judul: '[Contoh Sekolah] Berita Acara Sertijab Pengurus ROHIS 2026',
+          isi: 'Kegiatan Serah Terima Jabatan Pengurus ROHIS Periode 2025-2026 ke 2026-2027 di Bale Rancage SMAN 1 Jonggol.',
+          pembuat: 'Template Sekolah SMAN 1 Jonggol'
+        }
+      ];
+      let savedList = [];
+      try {
+        if (appData.settings && appData.settings.custom_laporan) {
+          const p = JSON.parse(appData.settings.custom_laporan);
+          if (Array.isArray(p)) savedList = p;
+        }
+      } catch (e) {}
+      return [...savedList, ...schoolTemplates];
+    }
+
+    function getKopSuratData() {
+      const defaults = {
+        instansi: 'DINAS PENDIDIKAN PROVINSI JAWA BARAT • CABANG DINAS PENDIDIKAN WILAYAH 1',
+        lembaga: 'EKSTRAKURIKULER ROHIS (ROHANI ISLAM) SMAN 1 JONGGOL',
+        alamat: 'Jl. Sukasirna 36 Kec. Jonggol, Kab. Bogor 16830 • Telp: 021-89931158 • TP 2026/2027'
+      };
+      try {
+        if (appData.settings && appData.settings.custom_kop_surat) {
+          return { ...defaults, ...JSON.parse(appData.settings.custom_kop_surat) };
+        }
+        const localKop = localStorage.getItem('rohis_custom_kop_surat');
+        if (localKop) return { ...defaults, ...JSON.parse(localKop) };
+      } catch (e) {}
+      return defaults;
+    }
+
+    async function saveKopSuratSettings(e) {
+      e.preventDefault();
+      const kopObj = {
+        instansi: document.getElementById('kopInstansi').value.trim(),
+        lembaga: document.getElementById('kopLembaga').value.trim(),
+        alamat: document.getElementById('kopAlamat').value.trim()
+      };
+      try { localStorage.setItem('rohis_custom_kop_surat', JSON.stringify(kopObj)); } catch (err) {}
+      if (!appData.settings) appData.settings = {};
+      appData.settings.custom_kop_surat = JSON.stringify(kopObj);
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'custom_kop_surat', value: JSON.stringify(kopObj) });
+      showLoader(false);
+      showToast(res.success ? 'Kop surat berhasil disimpan!' : res.message, res.success ? 'success' : 'error');
+      if (currentGeneratedSuratHtml) generateSuratOtomatis();
+    }
+
+    function loadContohSuratKeForm(selectEl) {
+      const id = selectEl.value;
+      if (!id) return;
+      const item = getLaporanList().find(x => String(x.id) === String(id));
+      if (!item) return;
+      if (document.getElementById('soJenis')) document.getElementById('soJenis').value = item.jenis || 'Surat Tugas';
+      if (document.getElementById('soNomor')) document.getElementById('soNomor').value = item.nomor || '';
+      if (document.getElementById('soPenerima')) document.getElementById('soPenerima').value = item.penerima || '';
+      if (document.getElementById('soMaksud')) document.getElementById('soMaksud').value = item.maksud || item.judul || '';
+      if (document.getElementById('soTempat')) document.getElementById('soTempat').value = item.tempat || '';
+      if (document.getElementById('soTglMulai') && item.tanggal) document.getElementById('soTglMulai').value = item.tanggal;
+      if (document.getElementById('soTglSelesai')) document.getElementById('soTglSelesai').value = item.tglSelesai || item.tanggal || '';
+      if (document.getElementById('soCatatan')) document.getElementById('soCatatan').value = item.catatan || '';
+      if (item.penandatangan && document.getElementById('soPenandatangan')) {
+        const sel = document.getElementById('soPenandatangan');
+        const exists = Array.from(sel.options).some(o => o.value === item.penandatangan);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = item.penandatangan;
+          opt.textContent = item.penandatangan;
+          sel.appendChild(opt);
+        }
+        sel.value = item.penandatangan;
+      }
+      generateSuratOtomatis();
+      showToast('Contoh surat dimuat ke form, silakan diedit!');
     }
 
     function generateSuratOtomatis(e) {
@@ -1208,6 +1307,7 @@
       const tglMulai = document.getElementById('soTglMulai').value || new Date().toISOString().slice(0, 10);
       const tglSelesai = document.getElementById('soTglSelesai').value || tglMulai;
       const catatan = document.getElementById('soCatatan').value.trim();
+      const kop = getKopSuratData();
 
       const logoSrc = (appData.settings && appData.settings.custom_logo) || localStorage.getItem('rohis_custom_logo') || '';
       const logoImgHtml = logoSrc ? `<img src="${logoSrc}" style="width:62px;height:62px;object-fit:contain;">` : `<div style="width:62px;height:62px;border-radius:12px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;">R</div>`;
@@ -1220,7 +1320,7 @@
           <p style="margin:14px 0 8px;">Yang bertanda tangan di bawah ini:</p>
           <table style="width:100%;font-size:12.5px;border-collapse:collapse;margin-bottom:12px;">
             <tr><td style="width:130px;padding:2px 0;">Nama / Jabatan</td><td>: <b>${penandatangan}</b></td></tr>
-            <tr><td style="padding:2px 0;">Organisasi</td><td>: Rohani Islam (ROHIS) SMAN 1 Jonggol</td></tr>
+            <tr><td style="padding:2px 0;">Organisasi</td><td>: ${kop.lembaga}</td></tr>
           </table>
           <p style="text-align:center;font-weight:800;letter-spacing:1px;margin:10px 0;">MENUGASKAN</p>
           <table style="width:100%;font-size:12.5px;border-collapse:collapse;margin-bottom:12px;">
@@ -1234,7 +1334,7 @@
       } else {
         isiUtama = `
           <p style="margin:10px 0;"><i>Assalamu’alaikum Warahmatullahi Wabarakatuh,</i></p>
-          <p style="margin:8px 0;text-align:justify;">Sehubungan dengan akan dilaksanakannya <b>${maksud}</b>, kami dari Pengurus Rohani Islam (ROHIS) SMAN 1 Jonggol bermaksud menyampaikan ${jenis.toLowerCase()} kepada <b>${penerima}</b> pada:</p>
+          <p style="margin:8px 0;text-align:justify;">Sehubungan dengan akan dilaksanakannya <b>${maksud}</b>, kami dari Pengurus ${kop.lembaga} bermaksud menyampaikan ${jenis.toLowerCase()} kepada <b>${penerima}</b> pada:</p>
           <table style="width:100%;font-size:12.5px;border-collapse:collapse;margin:10px 0 12px;">
             <tr><td style="width:130px;padding:2px 0;">Tanggal</td><td>: ${tglMulai}${tglSelesai !== tglMulai ? ' s.d. ' + tglSelesai : ''}</td></tr>
             <tr><td style="padding:2px 0;">Tempat</td><td>: ${tempat}</td></tr>
@@ -1251,9 +1351,9 @@
           <div style="display:flex;align-items:center;gap:14px;border-bottom:3px double #111;padding-bottom:10px;margin-bottom:16px;">
             ${logoImgHtml}
             <div style="text-align:center;flex:1;">
-              <div style="font-size:12px;font-weight:700;">ORGANISASI SISWA INTRA SEKOLAH (OSIS)</div>
-              <div style="font-size:15px;font-weight:800;letter-spacing:0.5px;">ROHANI ISLAM (ROHIS) SMAN 1 JONGGOL</div>
-              <div style="font-size:11px;color:#333;">Jl. Sukasirna, Kec. Jonggol, Kab. Bogor, Jawa Barat • Periode 2026/2027</div>
+              <div style="font-size:12px;font-weight:700;">${kop.instansi}</div>
+              <div style="font-size:15px;font-weight:800;letter-spacing:0.5px;">${kop.lembaga}</div>
+              <div style="font-size:11px;color:#333;">${kop.alamat}</div>
             </div>
           </div>
           <div style="text-align:center;margin-bottom:14px;">
@@ -1266,7 +1366,7 @@
               <div>Jonggol, ${tglMulai}</div>
               <div style="margin-bottom:54px;">Mengetahui,</div>
               <div style="font-weight:800;text-decoration:underline;">${penandatangan}</div>
-              <div style="font-size:11.5px;">ROHIS SMAN 1 Jonggol</div>
+              <div style="font-size:11.5px;">${kop.lembaga}</div>
             </div>
           </div>
         </div>
@@ -1306,16 +1406,28 @@
       if (!currentGeneratedSuratHtml) return showToast('Klik Generate Surat terlebih dahulu!', 'error');
       const jenis = document.getElementById('soJenis').value;
       const nomor = document.getElementById('soNomor').value.trim();
+      const penandatangan = document.getElementById('soPenandatangan').value.trim();
+      const penerima = document.getElementById('soPenerima').value.trim();
       const maksud = document.getElementById('soMaksud').value.trim();
+      const tempat = document.getElementById('soTempat').value.trim();
       const tglMulai = document.getElementById('soTglMulai').value || new Date().toISOString().slice(0, 10);
+      const tglSelesai = document.getElementById('soTglSelesai').value || tglMulai;
+      const catatan = document.getElementById('soCatatan').value.trim();
 
       const list = [...getLaporanList()];
       list.unshift({
         id: 'SURAT' + Date.now(),
         jenis,
+        nomor,
+        penandatangan,
+        penerima,
+        maksud,
+        tempat,
+        tglSelesai,
+        catatan,
         tanggal: tglMulai,
         judul: `${jenis} - ${maksud || nomor}`,
-        isi: `Nomor: ${nomor}\nPenerima: ${document.getElementById('soPenerima').value.trim()}\nTempat: ${document.getElementById('soTempat').value.trim()}\nPenandatangan: ${document.getElementById('soPenandatangan').value.trim()}\n\n${document.getElementById('soCatatan').value.trim()}`,
+        isi: `Nomor: ${nomor}\nPenerima: ${penerima}\nTempat: ${tempat}\nPenandatangan: ${penandatangan}\n\n${catatan}`,
         html: currentGeneratedSuratHtml,
         pembuat: currentUser ? currentUser.Nama : 'Pengurus'
       });
@@ -1450,9 +1562,41 @@
 
       const userOpts = (appData.users || []).map(u => `<option value="${u.Nama} (${u.Jabatan})">${u.Nama} - ${u.Jabatan}</option>`).join('');
       const today = new Date().toISOString().slice(0, 10);
+      const kop = getKopSuratData();
+      const arsipSurat = getLaporanList();
+      const contohOptions = arsipSurat.map(s => `<option value="${s.id}">${s.judul} (${s.tanggal || '-'})</option>`).join('');
 
       el.innerHTML = `<div class="space-y-4">
         ${tabsHtml}
+
+        <!-- PANEL KOP SURAT & CONTOH SURAT SEBELUMNYA -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 rohis-card p-4 border-l-4 border-l-emerald-600">
+            <p class="text-xs font-extrabold text-slate-800 mb-2.5"><i class="fa-solid fa-stamp text-emerald-600 mr-1.5"></i> Pengaturan Kop Surat</p>
+            <form onsubmit="saveKopSuratSettings(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+              <input id="kopInstansi" required value="${kop.instansi.replace(/"/g, '&quot;')}" placeholder="Baris 1 (Instansi/Induk)" class="sm:col-span-4 border border-slate-200 p-2 rounded-xl">
+              <input id="kopLembaga" required value="${kop.lembaga.replace(/"/g, '&quot;')}" placeholder="Baris 2 (Nama Organisasi/ROHIS)" class="sm:col-span-4 border border-slate-200 p-2 rounded-xl font-semibold">
+              <input id="kopAlamat" required value="${kop.alamat.replace(/"/g, '&quot;')}" placeholder="Baris 3 (Alamat & Periode)" class="sm:col-span-4 border border-slate-200 p-2 rounded-xl">
+              <div class="sm:col-span-12 flex justify-end">
+                <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition">
+                  <i class="fa-solid fa-check mr-1"></i> Simpan Kop Surat
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5 rohis-card p-4 border-l-4 border-l-amber-500 flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-slate-800 mb-1.5"><i class="fa-solid fa-file-pen text-amber-500 mr-1.5"></i> Edit Contoh Surat Sebelumnya</p>
+              <p class="text-[11px] text-slate-500 mb-2.5">Pilih surat yang pernah dibuat untuk dimuat ke form lalu diedit ulang.</p>
+            </div>
+            <select onchange="loadContohSuratKeForm(this)" class="w-full border border-slate-200 p-2.5 rounded-xl bg-amber-50/40 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">-- Pilih Contoh Surat Sebelumnya --</option>
+              ${contohOptions}
+            </select>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div class="lg:col-span-5 bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200">
             <div class="bg-sky-600 text-white px-5 py-3 font-extrabold text-sm flex items-center gap-2">
