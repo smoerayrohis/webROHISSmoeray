@@ -1125,72 +1125,73 @@
       const res = await callAPI('submitAbsenCode', { kode: document.getElementById('inputKodeAbsen').value.trim().toUpperCase(), user: currentUser });
       showLoader(false);
       showToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) { e.target.reset(); refreshAllData(true); }
-    }
+    // ==================== 13. BIKIN LAPORAN & SUB-MENU INPUT SURAT ====================
+    let editingLaporanId = null;
+    let laporanActiveTab = 'laporan'; // 'laporan' | 'surat'
+    let driveSuratFiles = [];
+    let driveSuratLoaded = false;
+    const SURAT_DRIVE_URL = 'https://drive.google.com/drive/folders/16IRsjwJyecLZ_5jMALRWf85hyH6AqEIe?usp=drive_link';
 
-    // ==================== 11. BUAT KODE ABSEN (PENGURUS) ====================
-    function renderBuatKode(el) {
-      el.innerHTML = `<div class="space-y-5">
-        <div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3"><i class="fa-solid fa-key text-emerald-600 mr-1"></i> Buat Kode Absen Baru</h3>
-          <form onsubmit="submitKodeAbsen(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
-            <input id="kbKode" required placeholder="KODE (cth: JUMAT1)" class="border p-2.5 rounded-xl uppercase font-bold">
-            <input id="kbTanggal" type="date" required class="border p-2.5 rounded-xl">
-            <input id="kbKegiatan" required placeholder="Nama Kegiatan" class="border p-2.5 rounded-xl">
-            <button type="submit" class="btn-primary rounded-xl">Buat Kode</button>
-          </form>
-        </div>
-        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Kode</th><th class="p-4">Tanggal</th><th class="p-4">Kegiatan</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.absenKode || []).map(c => `<tr><td class="p-4 font-extrabold text-emerald-800 tracking-wider">${c.Kode}</td><td class="p-4">${c.Tanggal}</td><td class="p-4">${c.Kegiatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${c.Status}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada kode absen dibuat.</td></tr>'}</tbody></table></div>
-      </div>`;
-    }
-    async function submitKodeAbsen(e) {
-      e.preventDefault();
-      showLoader(true);
-      const res = await callAPI('addRecord', { sheetName: 'Absensi_Kode', rowArray: [document.getElementById('kbKode').value.trim().toUpperCase(), document.getElementById('kbTanggal').value, document.getElementById('kbKegiatan').value.trim(), currentUser ? currentUser.Nama : 'Pengurus', 'AKTIF'] });
-      showLoader(false);
-      showToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) refreshAllData();
-    }
-
-    // ==================== 12. DAFTAR ANGGOTA ====================
-    function getMemberStatusMap() {
-      try { if (appData.settings && appData.settings.member_status) return JSON.parse(appData.settings.member_status); } catch (e) {}
-      return {};
-    }
-    async function toggleMemberStatus(userId) {
-      const map = { ...getMemberStatusMap() };
-      map[String(userId)] = (map[String(userId)] || 'AKTIF') === 'AKTIF' ? 'TIDAK AKTIF' : 'AKTIF';
-      showLoader(true);
-      const res = await callAPI('saveAppSetting', { key: 'member_status', value: JSON.stringify(map) });
-      showLoader(false);
-      showToast(res.success ? `Status diubah menjadi ${map[String(userId)]}` : res.message, res.success ? 'success' : 'error');
-      if (res.success) {
-        if (!appData.settings) appData.settings = {};
-        appData.settings.member_status = JSON.stringify(map);
-        renderDaftarAnggota(document.getElementById('mainContent'));
+    function switchLaporanTab(tab) {
+      laporanActiveTab = tab;
+      renderLaporan(document.getElementById('mainContent'));
+      if (tab === 'surat' && !driveSuratLoaded) {
+        loadDriveSuratFiles();
       }
     }
-    function renderDaftarAnggota(el) {
-      const statusMap = getMemberStatusMap();
-      const filteredUsers = (appData.users || []).filter(u => {
-        const r = String(u.Role || '').toUpperCase();
-        const j = String(u.Jabatan || '').toUpperCase();
-        return !r.includes('ADMIN') && !r.includes('PEMBINA') && !r.includes('MENTOR') &&
-               !j.includes('ADMIN') && !j.includes('PEMBINA') && !j.includes('MENTOR');
-      });
-      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Divisi</th><th class="p-4">Jabatan</th><th class="p-4">Role</th><th class="p-4">Status</th><th class="p-4 text-center">Aksi</th></tr></thead><tbody class="divide-y">${filteredUsers.map(u => {
-        const st = statusMap[String(u.ID)] || 'AKTIF';
-        const isAktif = st === 'AKTIF';
-        return `<tr>
-          <td class="p-4 font-bold">${u.Nama}</td><td class="p-4">${u.Kelas}</td><td class="p-4">${u.Divisi}</td><td class="p-4">${u.Jabatan}</td>
-          <td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${u.Role}</span></td>
-          <td class="p-4"><button onclick="toggleMemberStatus('${u.ID}')" class="badge cursor-pointer ${isAktif ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${st}</button></td>
-          <td class="p-4 text-center"><button onclick="openEditUserModal('${u.ID}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Edit</button></td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data anggota.</td></tr>'}</tbody></table></div>`;
+
+    async function loadDriveSuratFiles(force = false) {
+      if (force) showLoader(true);
+      try {
+        const res = await callAPI('getSuratFilesFromDrive');
+        if (force) showLoader(false);
+        if (res && res.success) {
+          driveSuratFiles = res.files || [];
+          driveSuratLoaded = true;
+          if (laporanActiveTab === 'surat' && currentPage === 'laporan') {
+            renderLaporan(document.getElementById('mainContent'));
+          }
+        } else if (force) {
+          showToast(res.message || 'Gagal memuat file surat dari Drive.', 'error');
+        }
+      } catch (err) {
+        if (force) showLoader(false);
+        if (force) showToast('Gagal terhubung ke Google Drive: ' + err.message, 'error');
+      }
     }
 
-    // ==================== 13. BIKIN LAPORAN ====================
-    let editingLaporanId = null;
+    async function submitUploadSuratDrive(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('suratDriveFile');
+      const file = fileInput.files[0];
+      if (!file) return showToast('Pilih file Word (.doc / .docx) terlebih dahulu!', 'error');
+      const namaSurat = document.getElementById('suratDriveNama').value.trim();
+
+      const reader = new FileReader();
+      reader.onload = async function (ev) {
+        const base64Data = ev.target.result.split(',')[1];
+        showLoader(true);
+        try {
+          const res = await callAPI('uploadSuratToDrive', {
+            namaSurat: namaSurat || file.name,
+            originalName: file.name,
+            mimeType: file.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            fileData: base64Data
+          });
+          showLoader(false);
+          showToast(res.message, res.success ? 'success' : 'error');
+          if (res.success) {
+            e.target.reset();
+            await loadDriveSuratFiles(true);
+          }
+        } catch (err) {
+          showLoader(false);
+          showToast('Gagal upload: ' + err.message, 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
     function getLaporanList() {
       try { if (appData.settings && appData.settings.custom_laporan) { const p = JSON.parse(appData.settings.custom_laporan); if (Array.isArray(p)) return p; } } catch (e) {}
       return [];
@@ -1228,8 +1229,82 @@
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
     function renderLaporan(el) {
+      const tabsHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex bg-white p-1.5 rounded-2xl border border-emerald-100 shadow-sm gap-1">
+            <button type="button" onclick="switchLaporanTab('laporan')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${laporanActiveTab === 'laporan' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 hover:bg-emerald-50'}">
+              <i class="fa-solid fa-file-pen mr-1.5"></i> Buat Laporan & Surat
+            </button>
+            <button type="button" onclick="switchLaporanTab('surat')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${laporanActiveTab === 'surat' ? 'bg-sky-600 text-white shadow' : 'text-slate-600 hover:bg-sky-50'}">
+              <i class="fa-solid fa-file-word mr-1.5"></i> Input & Template Surat (Drive)
+            </button>
+          </div>
+          <a href="${SURAT_DRIVE_URL}" target="_blank" class="px-4 py-2 rounded-xl bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i class="fa-brands fa-google-drive"></i> Buka Folder Drive Surat
+          </a>
+        </div>`;
+
+      if (laporanActiveTab === 'surat') {
+        el.innerHTML = `<div class="space-y-5">
+          ${tabsHtml}
+          <div class="rohis-card p-6 border-t-4 border-t-sky-500">
+            <h3 class="font-extrabold text-base text-slate-800 mb-1"><i class="fa-solid fa-cloud-arrow-up text-sky-600 mr-1.5"></i> Input File Contoh Surat (Word)</h3>
+            <p class="text-xs text-slate-500 mb-4">File Word (.doc / .docx) yang Anda upload akan langsung tersimpan ke folder Google Drive ROHIS dan bisa dibuka, diedit, atau diunduh oleh pengurus.</p>
+            <form onsubmit="submitUploadSuratDrive(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm items-end">
+              <div class="sm:col-span-5">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama File / Judul Surat</label>
+                <input id="suratDriveNama" required placeholder="Contoh: Template Surat Undangan.docx" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div class="sm:col-span-5">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih File Word (.doc / .docx)</label>
+                <input id="suratDriveFile" type="file" required accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="w-full border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs">
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
+                  <i class="fa-solid fa-upload mr-1"></i> Upload
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="rohis-card p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-folder-open text-amber-500 mr-1.5"></i> Daftar Contoh Surat di Google Drive</h3>
+              <button type="button" onclick="loadDriveSuratFiles(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                <i class="fa-solid fa-rotate mr-1"></i> Muat Ulang
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${driveSuratFiles.map(f => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-300 transition flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl flex-shrink-0">
+                      <i class="fa-solid fa-file-word"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-bold text-sm text-slate-800 truncate">${f.name}</p>
+                      <p class="text-[11px] text-slate-400">Diperbarui: ${f.date || '-'}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <a href="${f.url}" target="_blank" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold" title="Buka & Edit di Drive / Google Docs">
+                      <i class="fa-solid fa-pen-to-square mr-1"></i> Edit/Cetak
+                    </a>
+                    <a href="${f.downloadUrl}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-bold" title="Unduh File Word">
+                      <i class="fa-solid fa-download"></i>
+                    </a>
+                  </div>
+                </div>
+              `).join('') || `<div class="md:col-span-2 text-center py-8 text-slate-400 text-xs">${driveSuratLoaded ? 'Belum ada file surat di folder Google Drive tersebut.' : 'Klik tombol "Muat Ulang" untuk menampilkan daftar file surat dari Google Drive.'}</div>`}
+            </div>
+          </div>
+        </div>`;
+        return;
+      }
+
       const list = getLaporanList();
       el.innerHTML = `<div class="space-y-5">
+        ${tabsHtml}
         <div class="rohis-card p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-file-pen text-emerald-600 mr-1.5"></i> ${editingLaporanId ? 'Edit Laporan' : 'Buat Laporan / Surat Baru'}</h3>
