@@ -40,7 +40,6 @@
   <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 border border-white/20">
       <div class="text-center mb-7">
-        <span class="badge bg-emerald-100 text-emerald-800 mb-3">SMAN 1 JONGGOL</span>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight leading-tight">WEB ROHIS<br>SMAN 1 JONGGOL</h1>
         <p class="text-xs text-slate-500 font-semibold mt-1.5">Sistem Informasi Anggota</p>
       </div>
@@ -69,7 +68,7 @@
           <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk ke Aplikasi
         </button>
       </form>
-      <p class="text-center text-[11px] text-slate-400 mt-6">©Rohani Islam SMAN 1 Jonggol</p>
+      <p class="text-center text-[11px] text-slate-400 mt-6">© 2026 Rohani Islam SMAN 1 Jonggol</p>
     </div>
   </div>
 
@@ -420,6 +419,18 @@
             if (updated) {
               currentUser = { ...currentUser, ...updated };
               document.getElementById('headerUserName').textContent = currentUser.Nama;
+              document.getElementById('headerUserJabatan').textContent = `${currentUser.Jabatan || '-'} • ${currentUser.Role || '-'}`;
+            }
+          }
+          applySavedLogo();
+          navigate(currentPage);
+        }
+      } catch (err) {
+        if (!silent) showLoader(false);
+        if (!silent) showToast('Gagal memuat data: ' + err.message, 'error');
+      }
+    }
+
     // ==================== MODAL PROFIL SAYA (FULL SCREEN) ====================
     function openProfileModal() {
       const dbUser = (appData.users || []).find(u => String(u.ID) === String(currentUser.ID));
@@ -975,11 +986,6 @@
         <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama Kegiatan</th><th class="p-4">Tanggal & Waktu</th><th class="p-4">Tempat</th><th class="p-4">PJ Kegiatan</th></tr></thead><tbody class="divide-y">${(appData.jadwal || []).map(j => `<tr><td class="p-4 font-bold text-slate-800">${j.Kegiatan}</td><td class="p-4 text-xs">${j.Tanggal} • ${j.Waktu}</td><td class="p-4">${j.Tempat}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${j.Keterangan && j.Keterangan !== '-' ? j.Keterangan : 'Pengurus Piket'}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada jadwal kegiatan.</td></tr>'}</tbody></table></div>
       </div>`;
     }
-    async function submitProker(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Proker', rowArray: ['PK' + Date.now(), document.getElementById('pkNama').value.trim(), document.getElementById('pkDivisi').value.trim(), document.getElementById('pkPJ').value.trim(), document.getElementById('pkTarget').value, 'BERJALAN', '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
-
-    function renderPJ(el) {
-      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Penanggung Jawab</th><th class="p-4">Program Kerja</th><th class="p-4">Divisi</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.proker || []).map(p => `<tr><td class="p-4 font-bold">${p.PJ}</td><td class="p-4">${p.Nama_Program}</td><td class="p-4">${p.Divisi}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${p.Status || 'AKTIF'}</span></td></tr>`).join('')}</tbody></table></div>`;
-    }
 
     function renderJadwal(el) {
       el.innerHTML = `<div class="space-y-5">
@@ -1007,6 +1013,45 @@
               <option value="Kritik">Kritik</option>
               <option value="Saran Kegiatan">Saran Kegiatan</option>
               <option value="Masukan Pengurus">Masukan Pengurus</option>
+            </select>
+            <textarea id="aspIsi" required rows="3" placeholder="Tuliskan kritik, saran, atau aspirasi Anda..." class="w-full border p-3 rounded-xl"></textarea>
+            <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-xs">Kirim Aspirasi</button>
+          </form>
+        </div>
+        <div class="space-y-3">
+          ${(appData.aspirasi || []).map(a => `
+            <div class="rohis-card p-5">
+              <div class="flex justify-between items-center mb-2">
+                <span class="badge bg-amber-100 text-amber-800">${a.Kategori}</span>
+                <span class="text-xs text-slate-400">${a.Tanggal}</span>
+              </div>
+              <p class="text-sm text-slate-800">${a.Isi_Aspirasi}</p>
+              <p class="text-[11px] text-slate-400 mt-2">Pengirim: ${a.Pengirim}</p>
+            </div>
+          `).join('') || '<div class="rohis-card p-6 text-center text-slate-400 text-sm">Belum ada aspirasi masuk.</div>'}
+        </div>
+      </div>`;
+    }
+
+    function fillAspirasiContoh(kat, text) {
+      const kEl = document.getElementById('aspKategori');
+      const iEl = document.getElementById('aspIsi');
+      if (kEl) kEl.value = kat;
+      if (iEl) iEl.value = text;
+    }
+
+    async function submitAspirasi(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('addRecord', {
+        sheetName: 'Aspirasi',
+        rowArray: ['ASP' + Date.now(), new Date().toISOString().slice(0, 10), currentUser ? currentUser.Nama : 'Anonim', document.getElementById('aspKategori').value, document.getElementById('aspIsi').value.trim(), '-']
+      });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) refreshAllData();
+    }
+
     // ==================== DAFTAR ANGGOTA (+ STATUS AKTIF/TIDAK AKTIF) ====================
     function getMemberStatusMap() {
       try {
