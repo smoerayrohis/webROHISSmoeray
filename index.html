@@ -106,7 +106,7 @@
         <button onclick="navigate('aspirasi')" data-page="aspirasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-comment-dots w-5 text-center"></i> Kotak Aspirasi</button>
         <button onclick="navigate('keuangan')" data-page="keuangan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-wallet w-5 text-center"></i> Keuangan</button>
         <button onclick="navigate('absen')" data-page="absen" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-qrcode w-5 text-center"></i> Absen Code</button>
-        <button id="navBikinSuratBtn" onclick="navigate('laporan')" data-page="laporan" class="hidden nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-file-signature w-5 text-center"></i> Bikin Surat</button>
+        <button id="navContohLaporanBtn" onclick="navigate('contoh-laporan')" data-page="contoh-laporan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-folder-plus w-5 text-center"></i> Contoh Laporan</button>
         <button id="navPasswordBtn" onclick="navigate('password')" data-page="password" class="hidden nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-key w-5 text-center"></i> Password Akun</button>
 
         <!-- MENU KHUSUS PENGURUS -->
@@ -271,7 +271,7 @@
 
   <!-- ==================== MODAL EDIT PROFIL KEPENGURUSAN (KHUSUS ADMIN) ==================== -->
   <div id="editKepengurusanModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
         <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-pen-to-square text-emerald-600 mr-2"></i>Edit Profil Kepengurusan</h3>
         <button onclick="document.getElementById('editKepengurusanModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -286,8 +286,26 @@
           <textarea id="kpMisiInput" required rows="4" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
         </div>
         <div>
+          <label class="text-xs font-bold text-slate-600">5 Pilar ROHIS (pisahkan dengan koma)</label>
+          <input id="kpPilarInput" required class="w-full border p-2.5 rounded-xl mt-1">
+        </div>
+        <div>
           <label class="text-xs font-bold text-slate-600">Prinsip Kepengurusan (pisahkan dengan koma)</label>
           <textarea id="kpPrinsipInput" required rows="2" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-600">Pembina (1 baris = 1 nama)</label>
+            <textarea id="kpPembinaInput" rows="2" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Mentor (1 baris = 1 nama)</label>
+            <textarea id="kpMentorInput" rows="2" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Koordinator Divisi (Format: Nama Divisi - Nama Koordinator, 1 baris = 1 divisi)</label>
+          <textarea id="kpKoordinatorInput" rows="3" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="document.getElementById('editKepengurusanModal').classList.add('hidden')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl">Batal</button>
@@ -339,9 +357,6 @@
     function isPengurus() { return currentUser && ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(currentUser.Role).toUpperCase()); }
     function isAdmin() { return currentUser && String(currentUser.Role).toUpperCase() === 'ADMIN'; }
     function isAdminOrSekretaris() { return currentUser && ['ADMIN', 'SEKRETARIS'].includes(String(currentUser.Role).toUpperCase()); }
-    function canBikinSurat() {
-      return currentUser && ['ADMIN', 'KETUA', 'SEKRETARIS'].includes(String(currentUser.Role).toUpperCase());
-    }
     function canEditModule(moduleName) {
       if (!currentUser) return false;
       const role = String(currentUser.Role).toUpperCase();
@@ -404,8 +419,6 @@
       document.getElementById('sidebarRoleBadge').textContent = currentUser.Role || 'ANGGOTA';
       document.getElementById('menu-pengurus-wrapper').classList.toggle('hidden', !isPengurus());
       document.getElementById('adminLogoUploadBtn').classList.toggle('hidden', !isAdmin());
-      const navSuratBtn = document.getElementById('navBikinSuratBtn');
-      if (navSuratBtn) navSuratBtn.classList.toggle('hidden', !canBikinSurat());
       const navPassBtn = document.getElementById('navPasswordBtn');
       if (navPassBtn) navPassBtn.classList.toggle('hidden', !(isAdmin() || String(currentUser.Role).toUpperCase() === 'KETUA'));
       applySavedLogo();
@@ -555,10 +568,6 @@
 
     // ==================== NAVIGASI ====================
     function navigate(page) {
-      if (page === 'laporan' && !canBikinSurat()) {
-        showToast('Menu Bikin Surat khusus untuk Admin, Ketua, dan Sekretaris.', 'error');
-        page = 'dashboard';
-      }
       currentPage = page;
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
       if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
@@ -573,7 +582,7 @@
         keuangan: 'Keuangan ROHIS',
         kas: 'Tunggakan Uang Kas (Pengurus)',
         absen: 'Absen Code',
-        laporan: 'Bikin Surat Resmi ROHIS',
+        'contoh-laporan': 'Contoh Laporan (Google Drive)',
         password: 'Password & Keamanan Akun',
         'pengurus-kode': 'Buat Kode Absen',
         'pengurus-anggota': 'Daftar Anggota',
@@ -594,7 +603,7 @@
         case 'keuangan': renderKeuangan(el); break;
         case 'kas': renderKas(el); break;
         case 'absen': renderAbsen(el); break;
-        case 'laporan': renderLaporan(el); break;
+        case 'contoh-laporan': renderContohLaporan(el); break;
         case 'password': renderPasswordMenu(el); break;
         case 'pengurus-kode': renderBuatKode(el); break;
         case 'pengurus-anggota': renderDaftarAnggota(el); break;
@@ -609,6 +618,14 @@
       const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const saldo = masuk - keluar;
       const jadwalList = appData.jadwal || [];
+      const statusMap = getMemberStatusMap();
+      const activeMembersCount = (appData.users || []).filter(u => {
+        const r = String(u.Role || '').toUpperCase();
+        const j = String(u.Jabatan || '').toUpperCase();
+        if (r.includes('ADMIN') || j.includes('ADMIN')) return false;
+        return (statusMap[String(u.ID)] || 'AKTIF') === 'AKTIF';
+      }).length;
+
       const hadistList = [
         { teks: '“Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.”', sumber: 'HR. Ahmad & Thabrani' },
         { teks: '“Menuntut ilmu itu wajib atas setiap Muslim.”', sumber: 'HR. Ibnu Majah' },
@@ -633,8 +650,8 @@
             <p class="text-2xl font-extrabold text-sky-700 mt-1">${(appData.proker || []).length} Proker</p>
           </div>
           <div class="rohis-card p-5 border-l-4 border-l-amber-500">
-            <p class="text-xs font-bold text-slate-400">Anggota Terdaftar</p>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1">${(appData.users || []).length} Siswa</p>
+            <p class="text-xs font-bold text-slate-400">Anggota Aktif</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">${activeMembersCount} Siswa</p>
           </div>
         </div>
 
@@ -674,9 +691,23 @@
     // ==================== 2. PROFIL KEPENGURUSAN 2026/2027 ====================
     function getProfilKepengurusanData() {
       const defaults = {
-        visi: 'Terwujudnya generasi pelajar SMAN 1 Jonggol yang berakhlakul karimah, cerdas, peduli, dan solid dalam syiar Islam.',
-        misi: ['Menghidupkan kajian dan pembinaan keislaman rutin.', 'Menguatkan ukhuwah antar anggota dan warga sekolah.', 'Mengoptimalkan syiar Islam yang kreatif dan relevan bagi pelajar.'],
-        prinsip: ['Ikhlas', 'Amanah', 'Ukhuwah', 'Disiplin', 'Istiqomah']
+        visi: 'Mewujudkan ROHIS SMAN 1 Jonggol sebagai wadah pembinaan karakter Islami yang berilmu, berakhlak mulia, solid dalam ukhuwah, dan inspiratif dalam syiar dakwah di lingkungan sekolah maupun masyarakat.',
+        misi: [
+          'Menyelenggarakan pembinaan rutin, kajian keislaman, dan pelatihan ekstrakurikuler yang terstruktur dan efisien.',
+          'Menanamkan nilai akhlakul karimah, kedisiplinan, serta tanggung jawab amanah pada setiap pengurus dan anggota.',
+          'Merancang program kerja yang relevan, terukur, dan berdampak nyata bagi warga SMAN 1 Jonggol.',
+          'Memperkuat ukhuwah Islamiyah dan sinergi antar divisi, BPH, pembina, mentor, serta pihak sekolah.'
+        ],
+        pilar: ['Iman & Takwa', 'Ilmu & Wawasan', 'Akhlak Mulia', 'Ukhuwah Solid', 'Syiar & Dakwah'],
+        prinsip: ['Amanah', 'Ikhlas', 'Kolaboratif', 'Istiqomah', 'Profesional'],
+        pembina: ['Dian Andriana, M.Pd.'],
+        mentor: ['Fasiyah Noor, M.I.Kom'],
+        koordinatorDivisi: [
+          { divisi: 'Syiar & Dakwah', koordinator: 'Koordinator Divisi Syiar' },
+          { divisi: 'Kaderisasi & Pembinaan', koordinator: 'Koordinator Divisi Kaderisasi' },
+          { divisi: 'Media & Kreatif', koordinator: 'Koordinator Divisi Media' },
+          { divisi: 'Logistik & Perlengkapan', koordinator: 'Koordinator Divisi Logistik' }
+        ]
       };
       try {
         if (appData.settings && appData.settings.profil_kepengurusan) {
@@ -690,16 +721,33 @@
       const d = getProfilKepengurusanData();
       document.getElementById('kpVisiInput').value = d.visi || '';
       document.getElementById('kpMisiInput').value = (d.misi || []).join('\n');
+      document.getElementById('kpPilarInput').value = (d.pilar || []).join(', ');
       document.getElementById('kpPrinsipInput').value = (d.prinsip || []).join(', ');
+      document.getElementById('kpPembinaInput').value = (d.pembina || []).join('\n');
+      document.getElementById('kpMentorInput').value = (d.mentor || []).join('\n');
+      document.getElementById('kpKoordinatorInput').value = (d.koordinatorDivisi || [])
+        .map(x => `${x.divisi} - ${x.koordinator}`)
+        .join('\n');
       document.getElementById('editKepengurusanModal').classList.remove('hidden');
     }
 
     async function saveProfilKepengurusan(e) {
       e.preventDefault();
+      const koordinatorRaw = document.getElementById('kpKoordinatorInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const koordinatorDivisi = koordinatorRaw.map(line => {
+        const parts = line.split('-');
+        const divisi = (parts[0] || 'Divisi').trim();
+        const koordinator = (parts.slice(1).join('-') || 'Koordinator').trim();
+        return { divisi, koordinator };
+      });
       const payload = {
         visi: document.getElementById('kpVisiInput').value.trim(),
         misi: document.getElementById('kpMisiInput').value.split('\n').map(s => s.trim()).filter(Boolean),
-        prinsip: document.getElementById('kpPrinsipInput').value.split(',').map(s => s.trim()).filter(Boolean)
+        pilar: document.getElementById('kpPilarInput').value.split(',').map(s => s.trim()).filter(Boolean),
+        prinsip: document.getElementById('kpPrinsipInput').value.split(',').map(s => s.trim()).filter(Boolean),
+        pembina: document.getElementById('kpPembinaInput').value.split('\n').map(s => s.trim()).filter(Boolean),
+        mentor: document.getElementById('kpMentorInput').value.split('\n').map(s => s.trim()).filter(Boolean),
+        koordinatorDivisi
       };
       showLoader(true);
       const res = await callAPI('saveAppSetting', { key: 'profil_kepengurusan', value: JSON.stringify(payload) });
@@ -715,12 +763,13 @@
 
     function renderProfilKepengurusan(el) {
       const d = getProfilKepengurusanData();
-      const pilar = [
-        { nama: 'Iman & Takwa', ikon: 'fa-heart', warna: 'bg-emerald-100 text-emerald-700' },
-        { nama: 'Ilmu', ikon: 'fa-book', warna: 'bg-sky-100 text-sky-700' },
-        { nama: 'Akhlak', ikon: 'fa-seedling', warna: 'bg-rose-100 text-rose-700' },
-        { nama: 'Ukhuwah', ikon: 'fa-handshake', warna: 'bg-amber-100 text-amber-700' },
-        { nama: 'Dakwah', ikon: 'fa-bullhorn', warna: 'bg-indigo-100 text-indigo-700' }
+      const pilarIcons = ['fa-heart', 'fa-book', 'fa-seedling', 'fa-handshake', 'fa-bullhorn'];
+      const pilarColors = [
+        'bg-emerald-100 text-emerald-700',
+        'bg-sky-100 text-sky-700',
+        'bg-rose-100 text-rose-700',
+        'bg-amber-100 text-amber-700',
+        'bg-indigo-100 text-indigo-700'
       ];
       const pengurusInti = (appData.users || []).filter(u => {
         const r = String(u.Role || '').toUpperCase();
@@ -733,9 +782,9 @@
       el.innerHTML = `<div class="space-y-5">
         <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="badge bg-white/20 text-white mb-2">Periode 2026 / 2027</span>
+            <span class="badge bg-white/20 text-white mb-2">Ekstrakurikuler ROHIS SMAN 1 Jonggol • TP 2026/2027</span>
             <h2 class="text-2xl font-extrabold">Profil Kepengurusan ROHIS</h2>
-            <p class="text-xs text-emerald-100 mt-1">Visi, Misi, 5 Pilar, Prinsip & Struktur Inti Pengurus</p>
+            <p class="text-xs text-emerald-100 mt-1">Visi, Misi, 5 Pilar, Prinsip, Pembina, Mentor, Koordinator Divisi & Struktur Pengurus</p>
           </div>
           ${isAdmin() ? `<button onclick="openEditKepengurusanModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2.5 rounded-xl text-xs shadow transition"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit Profil (Admin)</button>` : ''}
         </div>
@@ -754,7 +803,14 @@
         <div class="rohis-card p-6">
           <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-columns text-emerald-600 mr-1.5"></i> 5 Pilar ROHIS</h3>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            ${pilar.map(p => `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center"><div class="w-10 h-10 mx-auto rounded-xl ${p.warna} flex items-center justify-center mb-2"><i class="fa-solid ${p.ikon}"></i></div><p class="font-bold text-xs text-slate-800">${p.nama}</p></div>`).join('')}
+            ${(d.pilar || []).slice(0, 5).map((p, idx) => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                <div class="w-10 h-10 mx-auto rounded-xl ${pilarColors[idx % pilarColors.length]} flex items-center justify-center mb-2">
+                  <i class="fa-solid ${pilarIcons[idx % pilarIcons.length]}"></i>
+                </div>
+                <p class="font-bold text-xs text-slate-800">${p}</p>
+              </div>
+            `).join('')}
           </div>
         </div>
 
@@ -763,6 +819,54 @@
           <div class="flex flex-wrap gap-2">${(d.prinsip || []).map(pr => `<span class="badge bg-emerald-100 text-emerald-800 px-4 py-1.5 text-xs">${pr}</span>`).join('')}</div>
         </div>
 
+        <!-- PEMBINA & MENTOR -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="rohis-card p-6">
+            <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-chalkboard-user text-emerald-700 mr-1.5"></i> Pembina ROHIS</h3>
+            <div class="space-y-2.5">
+              ${(d.pembina || []).map(nama => `
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white font-extrabold flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-user-check text-sm"></i></div>
+                  <div>
+                    <p class="font-bold text-sm text-slate-800">${nama}</p>
+                    <p class="text-[11px] font-semibold text-emerald-700">Pembina Ekstrakurikuler ROHIS</p>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-400">Belum ada data pembina.</p>'}
+            </div>
+          </div>
+
+          <div class="rohis-card p-6">
+            <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-user-graduate text-sky-700 mr-1.5"></i> Mentor / Pelatih ROHIS</h3>
+            <div class="space-y-2.5">
+              ${(d.mentor || []).map(nama => `
+                <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-sky-700 text-white font-extrabold flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-award text-sm"></i></div>
+                  <div>
+                    <p class="font-bold text-sm text-slate-800">${nama}</p>
+                    <p class="text-[11px] font-semibold text-sky-700">Mentor / Pelatih Ekstrakurikuler</p>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-400">Belum ada data mentor.</p>'}
+            </div>
+          </div>
+        </div>
+
+        <!-- KOORDINATOR DIVISI -->
+        <div class="rohis-card p-6">
+          <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-people-group text-amber-600 mr-1.5"></i> Koordinator Divisi</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${(d.koordinatorDivisi || []).map(k => `
+              <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80">
+                <span class="badge bg-amber-100 text-amber-800 mb-1.5">${k.divisi}</span>
+                <p class="font-bold text-sm text-slate-800">${k.koordinator}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Koordinator Divisi</p>
+              </div>
+            `).join('') || '<p class="text-xs text-slate-400 col-span-full">Belum ada data koordinator divisi.</p>'}
+          </div>
+        </div>
+
+        <!-- STRUKTUR PENGURUS -->
         <div class="rohis-card p-6">
           <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-sitemap text-indigo-600 mr-1.5"></i> Struktur Pengurus 2026/2027</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -878,35 +982,101 @@
       </div>`;
     }
 
-    // ==================== 4. PROGRAM KERJA ====================
+    // ==================== 4. PROGRAM KERJA (DENGAN FILTER DIVISI, KETERANGAN, STATUS) ====================
+    let prokerFilterDivisi = 'ALL';
+    let prokerFilterKet = '';
+    let prokerFilterStatus = 'ALL';
+
+    function applyProkerFilters() {
+      prokerFilterDivisi = document.getElementById('filterProkerDivisi')?.value || 'ALL';
+      prokerFilterKet = (document.getElementById('filterProkerKet')?.value || '').trim().toLowerCase();
+      prokerFilterStatus = document.getElementById('filterProkerStatus')?.value || 'ALL';
+      renderProker(document.getElementById('mainContent'));
+    }
+
+    function resetProkerFilters() {
+      prokerFilterDivisi = 'ALL';
+      prokerFilterKet = '';
+      prokerFilterStatus = 'ALL';
+      renderProker(document.getElementById('mainContent'));
+    }
+
     function renderProker(el) {
       const canAdd = canEditModule('PROKER');
+      const allProker = appData.proker || [];
+      const divisiOptions = ['ALL', ...Array.from(new Set(allProker.map(p => String(p.Divisi || '').trim()).filter(Boolean)))];
+
+      const filtered = allProker.filter(p => {
+        const divMatch = prokerFilterDivisi === 'ALL' || String(p.Divisi || '').trim().toLowerCase() === prokerFilterDivisi.toLowerCase();
+        const ketText = `${p.Keterangan || ''} ${p.PJ || ''} ${p.Nama_Program || ''}`.toLowerCase();
+        const ketMatch = !prokerFilterKet || ketText.includes(prokerFilterKet);
+        const stUpper = String(p.Status || '').toUpperCase();
+        const stMatch = prokerFilterStatus === 'ALL'
+          || (prokerFilterStatus === 'SELESAI' && (stUpper.includes('SELESAI') || stUpper.includes('DONE') || stUpper.includes('TERLAKSANA')))
+          || (prokerFilterStatus === 'BERJALAN' && !(stUpper.includes('SELESAI') || stUpper.includes('DONE') || stUpper.includes('TERLAKSANA')));
+        return divMatch && ketMatch && stMatch;
+      });
+
       el.innerHTML = `<div class="space-y-5">
-        ${canAdd ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Program Kerja</h3><form onsubmit="submitProker(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="pkNama" required placeholder="Nama Program" class="border p-2.5 rounded-xl"><input id="pkDivisi" required placeholder="Divisi" class="border p-2.5 rounded-xl"><input id="pkPJ" required placeholder="PJ" class="border p-2.5 rounded-xl"><input id="pkTarget" type="date" required class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        ${canAdd ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Tambah Program Kerja</h3><form onsubmit="submitProker(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm"><input id="pkNama" required placeholder="Nama Program" class="border p-2.5 rounded-xl"><input id="pkDivisi" required placeholder="Divisi" class="border p-2.5 rounded-xl"><input id="pkPJ" required placeholder="PJ" class="border p-2.5 rounded-xl"><input id="pkTarget" type="date" required class="border p-2.5 rounded-xl"><input id="pkKet" placeholder="Keterangan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl py-2.5">Simpan</button></form></div>` : ''}
+
+        <!-- PANEL FILTER PROGRAM KERJA -->
+        <div class="rohis-card p-4 border-l-4 border-l-sky-500">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-filter text-sky-600 mr-1.5"></i> Filter Program Kerja (${filtered.length} dari ${allProker.length})</p>
+            <button type="button" onclick="resetProkerFilters()" class="text-[11px] font-bold text-slate-500 hover:text-emerald-700 underline">Reset Filter</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">Filter Divisi</label>
+              <select id="filterProkerDivisi" onchange="applyProkerFilters()" class="w-full border border-slate-200 p-2.5 rounded-xl bg-white">
+                ${divisiOptions.map(d => `<option value="${d}" ${prokerFilterDivisi === d ? 'selected' : ''}>${d === 'ALL' ? 'Semua Divisi' : d}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">Filter Keterangan / Kata Kunci</label>
+              <input id="filterProkerKet" oninput="applyProkerFilters()" value="${prokerFilterKet.replace(/"/g, '&quot;')}" placeholder="Cari keterangan, PJ, atau nama proker..." class="w-full border border-slate-200 p-2.5 rounded-xl">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">Status Pelaksanaan</label>
+              <select id="filterProkerStatus" onchange="applyProkerFilters()" class="w-full border border-slate-200 p-2.5 rounded-xl bg-white">
+                <option value="ALL" ${prokerFilterStatus === 'ALL' ? 'selected' : ''}>Semua Status</option>
+                <option value="BERJALAN" ${prokerFilterStatus === 'BERJALAN' ? 'selected' : ''}>Berjalan</option>
+                <option value="SELESAI" ${prokerFilterStatus === 'SELESAI' ? 'selected' : ''}>Selesai</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${(appData.proker || []).map(p => `
-            <div class="rohis-card p-5 flex flex-col justify-between gap-3 border-t-4 border-t-emerald-500">
+          ${filtered.map(p => {
+            const stUpper = String(p.Status || '').toUpperCase();
+            const isDone = stUpper.includes('SELESAI') || stUpper.includes('DONE') || stUpper.includes('TERLAKSANA');
+            return `
+            <div class="rohis-card p-5 flex flex-col justify-between gap-3 border-t-4 ${isDone ? 'border-t-sky-500' : 'border-t-emerald-500'}">
               <div>
                 <div class="flex justify-between items-center mb-2">
                   <span class="badge bg-emerald-100 text-emerald-800">${p.Divisi || 'Umum'}</span>
-                  <span class="badge bg-sky-100 text-sky-800">${p.Status || 'BERJALAN'}</span>
+                  <span class="badge ${isDone ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">${isDone ? 'SELESAI' : (p.Status || 'BERJALAN')}</span>
                 </div>
                 <h4 class="font-extrabold text-base text-slate-800">${p.Nama_Program}</h4>
                 <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-user-tie mr-1 text-emerald-600"></i>PJ: ${p.PJ || '-'}</p>
+                ${p.Keterangan && p.Keterangan !== '-' ? `<p class="text-xs text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${p.Keterangan}</p>` : ''}
               </div>
               <div class="pt-2 border-t text-[11px] text-slate-400 flex justify-between">
                 <span>Target Pelaksanaan</span>
                 <span class="font-bold text-slate-700">${p.Target_Tanggal || '-'}</span>
               </div>
-            </div>
-          `).join('') || '<div class="rohis-card p-8 text-center text-slate-400 col-span-full text-sm">Belum ada program kerja.</div>'}
+            </div>`;
+          }).join('') || '<div class="rohis-card p-8 text-center text-slate-400 col-span-full text-sm">Tidak ada program kerja yang sesuai dengan filter.</div>'}
         </div>
       </div>`;
     }
     async function submitProker(e) {
       e.preventDefault();
+      const ketVal = (document.getElementById('pkKet')?.value || '').trim() || '-';
       showLoader(true);
-      const res = await callAPI('addRecord', { sheetName: 'Proker', rowArray: ['PK' + Date.now(), document.getElementById('pkNama').value.trim(), document.getElementById('pkDivisi').value.trim(), document.getElementById('pkPJ').value.trim(), document.getElementById('pkTarget').value, 'BERJALAN', '-'] });
+      const res = await callAPI('addRecord', { sheetName: 'Proker', rowArray: ['PK' + Date.now(), document.getElementById('pkNama').value.trim(), document.getElementById('pkDivisi').value.trim(), document.getElementById('pkPJ').value.trim(), document.getElementById('pkTarget').value, 'BERJALAN', ketVal] });
       showLoader(false);
       showToast(res.message, res.success ? 'success' : 'error');
       if (res.success) refreshAllData();
@@ -938,41 +1108,104 @@
       if (res.success) refreshAllData();
     }
 
-    // ==================== 7. KOTAK ASPIRASI ====================
+    // ==================== 7. KOTAK ASPIRASI (LEBIH MENARIK) ====================
+    let aspirasiFilterKat = 'ALL';
+
     function renderAspirasi(el) {
       const contohList = [
         { kat: 'Kritik', text: 'Mohon informasi jadwal latihan diumumkan minimal H-1 agar anggota bisa bersiap.' },
-        { kat: 'Saran', text: 'Bagaimana jika setiap akhir bulan diadakan kajian santai bersama alumni ROHIS?' }
+        { kat: 'Saran', text: 'Bagaimana jika setiap akhir bulan diadakan kajian santai bersama alumni ROHIS?' },
+        { kat: 'Saran Kegiatan', text: 'Adakan lomba kaligrafi atau tartil antar kelas saat peringatan hari besar Islam.' }
       ];
+      const allAsp = appData.aspirasi || [];
+      const filteredAsp = aspirasiFilterKat === 'ALL'
+        ? allAsp
+        : allAsp.filter(a => String(a.Kategori || '').toLowerCase() === aspirasiFilterKat.toLowerCase());
+
       el.innerHTML = `<div class="space-y-5">
-        <div class="rohis-card p-5">
-          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-paper-plane text-emerald-600 mr-1.5"></i> Kirim Aspirasi, Kritik & Saran</h3>
-          <div class="mb-3 flex flex-wrap gap-2">
-            <span class="text-[11px] font-semibold text-slate-400 self-center">Contoh cepat:</span>
-            ${contohList.map(c => `<button type="button" onclick="fillAspirasiContoh('${c.kat}', '${c.text.replace(/'/g, "\\'")}')" class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">+ Contoh ${c.kat}</button>`).join('')}
+        <!-- HERO BANNER KOTAK ASPIRASI -->
+        <div class="rohis-dark-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl flex-shrink-0">
+              <i class="fa-solid fa-comments"></i>
+            </div>
+            <div>
+              <span class="badge bg-amber-400 text-amber-950 mb-1.5"><i class="fa-solid fa-sparkles mr-1"></i> Suara Anggota & Warga Sekolah</span>
+              <h2 class="text-xl font-extrabold">Kotak Aspirasi, Kritik & Saran</h2>
+              <p class="text-xs text-emerald-100 mt-0.5">Sampaikan gagasan, evaluasi, atau masukan membangun untuk kemajuan ROHIS SMAN 1 Jonggol.</p>
+            </div>
+          </div>
+          <div class="bg-white/15 px-4 py-2.5 rounded-2xl text-center flex-shrink-0">
+            <p class="text-xl font-extrabold">${allAsp.length}</p>
+            <p class="text-[10px] uppercase tracking-wider text-emerald-100 font-bold">Total Aspirasi</p>
+          </div>
+        </div>
+
+        <!-- FORM KIRIM ASPIRASI -->
+        <div class="rohis-card p-6 border-t-4 border-t-emerald-500">
+          <h3 class="font-extrabold text-sm text-slate-800 mb-3"><i class="fa-solid fa-paper-plane text-emerald-600 mr-1.5"></i> Tulis Aspirasi Baru</h3>
+          <div class="mb-3.5 flex flex-wrap gap-2">
+            <span class="text-[11px] font-bold text-slate-400 self-center"><i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i>Ide cepat:</span>
+            ${contohList.map(c => `<button type="button" onclick="fillAspirasiContoh('${c.kat}', '${c.text.replace(/'/g, "\\'")}')" class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-600 hover:text-white transition">+ ${c.kat}</button>`).join('')}
           </div>
           <form onsubmit="submitAspirasi(event)" class="space-y-3 text-sm">
-            <select id="aspKategori" class="border p-2.5 rounded-xl bg-white w-full sm:w-64">
-              <option value="Saran">Saran</option>
-              <option value="Kritik">Kritik</option>
-              <option value="Saran Kegiatan">Saran Kegiatan</option>
-              <option value="Masukan Pengurus">Masukan Pengurus</option>
-            </select>
-            <textarea id="aspIsi" required rows="3" placeholder="Tuliskan kritik, saran, atau aspirasi Anda..." class="w-full border p-3 rounded-xl"></textarea>
-            <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-xs">Kirim Aspirasi</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kategori</label>
+                <select id="aspKategori" class="border border-slate-200 p-2.5 rounded-xl bg-slate-50 focus:bg-white w-full focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Saran">Saran</option>
+                  <option value="Kritik">Kritik</option>
+                  <option value="Saran Kegiatan">Saran Kegiatan</option>
+                  <option value="Masukan Pengurus">Masukan Pengurus</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <p class="text-[11px] text-slate-400 pb-2">Dikirim oleh: <strong class="text-slate-600">${currentUser ? currentUser.Nama : 'Anggota'}</strong></p>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Isi Aspirasi / Kritik / Saran</label>
+              <textarea id="aspIsi" required rows="3" placeholder="Tuliskan kritik, saran, atau aspirasi Anda dengan bahasa yang santun..." class="w-full border border-slate-200 p-3 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-xs shadow"><i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Aspirasi</button>
+            </div>
           </form>
         </div>
+
+        <!-- FILTER KATEGORI & DAFTAR ASPIRASI -->
         <div class="space-y-3">
-          ${(appData.aspirasi || []).map(a => `
-            <div class="rohis-card p-5">
-              <div class="flex justify-between items-center mb-2">
-                <span class="badge bg-amber-100 text-amber-800">${a.Kategori}</span>
-                <span class="text-xs text-slate-400">${a.Tanggal}</span>
-              </div>
-              <p class="text-sm text-slate-800">${a.Isi_Aspirasi}</p>
-              <p class="text-[11px] text-slate-400 mt-2">Pengirim: ${a.Pengirim}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-slate-800"><i class="fa-solid fa-inbox text-amber-500 mr-1.5"></i> Aspirasi Masuk (${filteredAsp.length})</h3>
+            <div class="flex flex-wrap gap-1.5">
+              ${['ALL', 'Saran', 'Kritik', 'Saran Kegiatan', 'Masukan Pengurus'].map(kat => `
+                <button type="button" onclick="aspirasiFilterKat='${kat}';renderAspirasi(document.getElementById('mainContent'))"
+                  class="px-3 py-1 rounded-full text-[11px] font-bold transition ${aspirasiFilterKat === kat ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50'}">
+                  ${kat === 'ALL' ? 'Semua' : kat}
+                </button>
+              `).join('')}
             </div>
-          `).join('') || '<div class="rohis-card p-6 text-center text-slate-400 text-sm">Belum ada aspirasi masuk.</div>'}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filteredAsp.map(a => {
+              const isKritik = String(a.Kategori || '').toLowerCase().includes('kritik');
+              return `
+              <div class="rohis-card p-5 flex flex-col justify-between gap-3 border-l-4 ${isKritik ? 'border-l-rose-500' : 'border-l-emerald-500'}">
+                <div>
+                  <div class="flex justify-between items-center mb-2.5">
+                    <span class="badge ${isKritik ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">${a.Kategori}</span>
+                    <span class="text-[11px] font-semibold text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>${a.Tanggal}</span>
+                  </div>
+                  <p class="text-sm text-slate-800 leading-relaxed font-medium">“${a.Isi_Aspirasi}”</p>
+                </div>
+                <div class="pt-2.5 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-[10px]">${String(a.Pengirim || 'A').charAt(0).toUpperCase()}</span>
+                  <span class="font-semibold">Dari: ${a.Pengirim}</span>
+                </div>
+              </div>`;
+            }).join('') || '<div class="rohis-card p-8 text-center text-slate-400 text-sm md:col-span-2">Belum ada aspirasi pada kategori ini.</div>'}
+          </div>
         </div>
       </div>`;
     }
@@ -1121,528 +1354,114 @@
       }).join('') || `<tr><td colspan="${canEdit ? 6 : 5}" class="p-6 text-center text-slate-400">Belum ada data anggota.</td></tr>`}</tbody></table></div>`;
     }
 
-    // ==================== 13. BIKIN SURAT RESMI (ADMIN, KETUA, SEKRETARIS) ====================
-    let laporanActiveTab = 'otomatis';
-    let driveSuratFiles = [];
-    let driveSuratLoaded = false;
-    let currentGeneratedSuratHtml = '';
-    const SURAT_DRIVE_URL = 'https://drive.google.com/drive/folders/1PUvn-zgTTkykCSrmgaslfIemQ7snRiP5?usp=drive_link';
+    // ==================== 13. CONTOH LAPORAN (GOOGLE DRIVE) ====================
+    let driveLaporanFiles = [];
+    let driveLaporanLoaded = false;
+    const LAPORAN_DRIVE_URL = 'https://drive.google.com/drive/folders/1PUvn-zgTTkykCSrmgaslfIemQ7snRiP5?usp=drive_link';
 
-    const SURAT_JENIS_LIST = [
-      'Surat Keputusan',
-      'Surat Undangan',
-      'Surat Permohonan',
-      'Surat Pemberitahuan',
-      'Surat Peminjaman',
-      'Surat Pernyataan',
-      'Surat Tugas',
-      'Surat Keterangan',
-      'Surat Rekomendasi',
-      'Surat Balasan',
-      'Surat Pengantar'
-    ];
-
-    function switchLaporanTab(tab) {
-      laporanActiveTab = tab;
-      renderLaporan(document.getElementById('mainContent'));
-      if (tab === 'surat' && !driveSuratLoaded) {
-        loadDriveSuratFiles();
-      }
-    }
-
-    async function loadDriveSuratFiles(force = false) {
+    async function loadDriveLaporanFiles(force = false) {
       if (force) showLoader(true);
       const res = await callAPI('getSuratFilesFromDrive');
       if (force) showLoader(false);
       if (res && res.success) {
-        driveSuratFiles = res.files || [];
-        driveSuratLoaded = true;
-        if (laporanActiveTab === 'surat' && currentPage === 'laporan') {
-          renderLaporan(document.getElementById('mainContent'));
+        driveLaporanFiles = res.files || [];
+        driveLaporanLoaded = true;
+        if (currentPage === 'contoh-laporan') {
+          renderContohLaporan(document.getElementById('mainContent'));
         }
       } else if (force) {
-        showToast(res.message || 'Gagal memuat file surat dari Drive.', 'error');
+        showToast(res.message || 'Gagal memuat contoh laporan dari Drive.', 'error');
       }
     }
 
-    async function submitUploadSuratDrive(e) {
+    async function submitUploadContohLaporan(e) {
       e.preventDefault();
-      const fileInput = document.getElementById('suratDriveFile');
+      const fileInput = document.getElementById('contohLaporanFile');
       const file = fileInput.files[0];
-      if (!file) return showToast('Pilih file Word (.doc / .docx) terlebih dahulu!', 'error');
-      const namaSurat = document.getElementById('suratDriveNama').value.trim();
+      if (!file) return showToast('Pilih file contoh laporan terlebih dahulu!', 'error');
+      const namaLaporan = document.getElementById('contohLaporanNama').value.trim();
 
       const reader = new FileReader();
       reader.onload = async function (ev) {
         const base64Data = ev.target.result.split(',')[1];
         showLoader(true);
         const res = await callAPI('uploadSuratToDrive', {
-          namaSurat: namaSurat || file.name,
+          namaSurat: namaLaporan || file.name,
           originalName: file.name,
-          mimeType: file.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          mimeType: file.type || 'application/octet-stream',
           fileData: base64Data
         });
         showLoader(false);
         showToast(res.message, res.success ? 'success' : 'error');
         if (res.success) {
           e.target.reset();
-          await loadDriveSuratFiles(true);
+          await loadDriveLaporanFiles(true);
         }
       };
       reader.readAsDataURL(file);
     }
 
-    function getLaporanList() {
-      try {
-        if (appData.settings && appData.settings.custom_laporan) {
-          const p = JSON.parse(appData.settings.custom_laporan);
-          if (Array.isArray(p)) return p;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function getKopSuratData() {
-      const defaults = {
-        instansi: 'DINAS PENDIDIKAN PROVINSI JAWA BARAT • CABANG DINAS PENDIDIKAN WILAYAH 1',
-        lembaga: 'EKSTRAKURIKULER ROHIS (ROHANI ISLAM) SMAN 1 JONGGOL',
-        alamat: 'Jl. Sukasirna 36 Kec. Jonggol, Kab. Bogor 16830 • Telp: 021-89931158 • TP 2026/2027'
-      };
-      try {
-        if (appData.settings && appData.settings.custom_kop_surat) {
-          return { ...defaults, ...JSON.parse(appData.settings.custom_kop_surat) };
-        }
-        const localKop = localStorage.getItem('rohis_custom_kop_surat');
-        if (localKop) return { ...defaults, ...JSON.parse(localKop) };
-      } catch (e) {}
-      return defaults;
-    }
-
-    async function saveKopSuratSettings(e) {
-      e.preventDefault();
-      const kopObj = {
-        instansi: document.getElementById('kopInstansi').value.trim(),
-        lembaga: document.getElementById('kopLembaga').value.trim(),
-        alamat: document.getElementById('kopAlamat').value.trim()
-      };
-      try { localStorage.setItem('rohis_custom_kop_surat', JSON.stringify(kopObj)); } catch (err) {}
-      if (!appData.settings) appData.settings = {};
-      appData.settings.custom_kop_surat = JSON.stringify(kopObj);
-      showLoader(true);
-      const res = await callAPI('saveAppSetting', { key: 'custom_kop_surat', value: JSON.stringify(kopObj) });
-      showLoader(false);
-      showToast(res.success ? 'Kop surat berhasil disimpan!' : res.message, res.success ? 'success' : 'error');
-      if (currentGeneratedSuratHtml) generateSuratOtomatis();
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function generateSuratOtomatis(e) {
-      if (e) e.preventDefault();
-      const jenis = document.getElementById('soJenis') ? document.getElementById('soJenis').value : 'Surat Undangan';
-      const nomorRaw = (document.getElementById('soNomor')?.value || '').trim();
-      const penandatangan = (document.getElementById('soPenandatangan')?.value || 'Ketua ROHIS').trim();
-      const nipNisn = (document.getElementById('soNipNisn')?.value || '').trim();
-      const penerima = (document.getElementById('soPenerima')?.value || '').trim() || '-';
-      const maksud = (document.getElementById('soMaksud')?.value || '').trim() || '-';
-      const tempat = (document.getElementById('soTempat')?.value || '').trim() || 'SMAN 1 Jonggol';
-      const hariTanggal = (document.getElementById('soHariTanggal')?.value || '').trim() || new Date().toISOString().slice(0, 10);
-      const catatan = (document.getElementById('soCatatan')?.value || '').trim();
-      const kop = getKopSuratData();
-
-      const logoSrc = (appData.settings && appData.settings.custom_logo) || localStorage.getItem('rohis_custom_logo') || '';
-      const logoImgHtml = logoSrc
-        ? `<img src="${logoSrc}" style="width:62px;height:62px;object-fit:contain;">`
-        : `<div style="width:62px;height:62px;border-radius:10px;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;">R</div>`;
-
-      const kopBlockHtml = `
-        <div style="display:flex;align-items:center;gap:14px;border-bottom:3px double #111;padding-bottom:10px;margin-bottom:18px;">
-          ${logoImgHtml}
-          <div style="text-align:center;flex:1;">
-            <div style="font-size:11.5px;font-weight:700;letter-spacing:0.3px;">${escapeHtml(kop.instansi)}</div>
-            <div style="font-size:14.5px;font-weight:800;letter-spacing:0.5px;margin:2px 0;">${escapeHtml(kop.lembaga)}</div>
-            <div style="font-size:10.5px;color:#333;">${escapeHtml(kop.alamat)}</div>
-          </div>
-        </div>`;
-
-      const nomorHtml = nomorRaw
-        ? `<div style="font-size:12px;margin-top:2px;">Nomor: ${escapeHtml(nomorRaw)}</div>`
-        : `<div style="font-size:11px;color:#475569;font-style:italic;margin-top:2px;">(Surat Internal — Tanpa Nomor Surat)</div>`;
-
-      const idLineHtml = nipNisn
-        ? `<div style="font-size:11.5px;color:#222;margin-top:2px;">${escapeHtml(nipNisn)}</div>`
-        : '';
-
-      let isiUtama = '';
-      if (jenis === 'Surat Tugas') {
-        isiUtama = `
-          <p style="margin:12px 0 8px;">Yang bertanda tangan di bawah ini:</p>
-          <table style="width:100%;font-size:12.5px;border-collapse:collapse;margin-bottom:12px;">
-            <tr><td style="width:155px;padding:3px 0;">Jabatan / Penandatangan</td><td>: <b>${escapeHtml(penandatangan)}</b></td></tr>
-            ${nipNisn ? `<tr><td style="padding:3px 0;">NIP / NISN</td><td>: ${escapeHtml(nipNisn)}</td></tr>` : ''}
-            <tr><td style="padding:3px 0;">Organisasi</td><td>: ${escapeHtml(kop.lembaga)}</td></tr>
-          </table>
-          <p style="text-align:center;font-weight:800;letter-spacing:1.2px;margin:12px 0;">MENUGASKAN</p>
-          <table style="width:100%;font-size:12.5px;border-collapse:collapse;margin-bottom:12px;">
-            <tr><td style="width:155px;padding:3px 0;">Kepada / Peserta</td><td>: <b>${escapeHtml(penerima)}</b></td></tr>
-            <tr><td style="padding:3px 0;">Judul / Maksud</td><td>: ${escapeHtml(maksud)}</td></tr>
-            <tr><td style="padding:3px 0;">Hari / Tanggal</td><td>: ${escapeHtml(hariTanggal)}</td></tr>
-            <tr><td style="padding:3px 0;">Tempat / Lokasi</td><td>: ${escapeHtml(tempat)}</td></tr>
-          </table>
-          <p style="margin-top:10px;text-align:justify;">Demikian surat tugas ini dibuat untuk dilaksanakan dengan penuh amanah dan tanggung jawab.${catatan ? ' ' + escapeHtml(catatan) : ''}</p>
-        `;
-      } else if (jenis === 'Surat Keputusan') {
-        isiUtama = `
-          <p style="margin:10px 0 8px;">Memutuskan dan menetapkan dalam rangka kegiatan <b>${escapeHtml(kop.lembaga)}</b>:</p>
-          <table style="width:100%;font-size:12.5px;border-collapse:collapse;margin-bottom:12px;">
-            <tr><td style="width:155px;padding:3px 0;">Judul / Ketetapan</td><td>: <b>${escapeHtml(maksud)}</b></td></tr>
-            <tr><td style="padding:3px 0;">Pihak Terkait / Penerima</td><td>: ${escapeHtml(penerima)}</td></tr>
-            <tr><td style="padding:3px 0;">Hari / Tanggal</td><td>: ${escapeHtml(hariTanggal)}</td></tr>
-            <tr><td style="padding:3px 0;">Tempat / Lokasi</td><td>: ${escapeHtml(tempat)}</td></tr>
-          </table>
-          ${catatan ? `<p style="margin:8px 0;text-align:justify;"><b>Ketentuan Tambahan:</b> ${escapeHtml(catatan)}</p>` : ''}
-          <p style="margin-top:10px;text-align:justify;">Keputusan ini berlaku sejak ditetapkan dan apabila terdapat kekeliruan akan diperbaiki sebagaimana mestinya.</p>
-        `;
-      } else {
-        isiUtama = `
-          <p style="margin:10px 0;"><i>Assalamu’alaikum Warahmatullahi Wabarakatuh,</i></p>
-          <p style="margin:8px 0;text-align:justify;">Sehubungan dengan <b>${escapeHtml(maksud)}</b>, kami dari <b>${escapeHtml(kop.lembaga)}</b> menyampaikan <b>${escapeHtml(jenis)}</b> kepada <b>${escapeHtml(penerima)}</b> dengan rincian sebagai berikut:</p>
-          <table style="width:100%;font-size:12.5px;border-collapse:collapse;margin:10px 0 12px;">
-            <tr><td style="width:155px;padding:3px 0;">Judul / Maksud</td><td>: <b>${escapeHtml(maksud)}</b></td></tr>
-            <tr><td style="padding:3px 0;">Hari / Tanggal</td><td>: ${escapeHtml(hariTanggal)}</td></tr>
-            <tr><td style="padding:3px 0;">Tempat / Lokasi</td><td>: ${escapeHtml(tempat)}</td></tr>
-            <tr><td style="padding:3px 0;">Pihak Terkait</td><td>: ${escapeHtml(penerima)}</td></tr>
-          </table>
-          ${catatan ? `<p style="margin:8px 0;text-align:justify;">${escapeHtml(catatan)}</p>` : ''}
-          <p style="margin:8px 0;text-align:justify;">Demikian ${escapeHtml(jenis.toLowerCase())} ini kami sampaikan. Atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
-          <p style="margin:8px 0;"><i>Wassalamu’alaikum Warahmatullahi Wabarakatuh.</i></p>
-        `;
+    function renderContohLaporan(el) {
+      if (!driveLaporanLoaded && !el.dataset.autoLoaded) {
+        el.dataset.autoLoaded = '1';
+        loadDriveLaporanFiles(false);
       }
 
-      const sheetHtml = `
-        <div class="surat-sheet" style="width:100%;max-width:760px;background:#fff;padding:32px 36px;box-shadow:0 8px 24px rgba(15,23,42,0.12);border:1px solid #cbd5e1;font-family:'Times New Roman',serif;color:#111;font-size:13px;line-height:1.55;">
-          ${kopBlockHtml}
-          <div style="text-align:center;margin-bottom:16px;">
-            <div style="font-size:14.5px;font-weight:800;text-decoration:underline;text-transform:uppercase;">${escapeHtml(jenis)}</div>
-            ${nomorHtml}
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="badge bg-white/20 text-white mb-2"><i class="fa-brands fa-google-drive mr-1"></i> Penyimpanan Google Drive</span>
+            <h2 class="text-xl font-extrabold">Input & Arsip Contoh Laporan</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">Menu ini khusus untuk menginput dan mengakses file contoh laporan yang tersimpan di Google Drive.</p>
           </div>
-          ${isiUtama}
-          <div style="display:flex;justify-content:flex-end;margin-top:34px;">
-            <div style="text-align:center;min-width:225px;">
-              <div>Jonggol, ${escapeHtml(hariTanggal)}</div>
-              <div style="margin-bottom:56px;">${escapeHtml(penandatangan)},</div>
-              <div style="font-weight:800;text-decoration:underline;">${escapeHtml(penandatangan)}</div>
-              ${idLineHtml}
-            </div>
-          </div>
-        </div>`;
-
-      currentGeneratedSuratHtml = `<div style="font-family:'Times New Roman',serif;color:#111;background:#fff;display:flex;justify-content:center;width:100%;">${sheetHtml}</div>`;
-
-      const previewEl = document.getElementById('soPreviewContainer');
-      if (previewEl) {
-        previewEl.classList.remove('flex', 'items-center', 'justify-center');
-        previewEl.innerHTML = currentGeneratedSuratHtml;
-      }
-      const actionBar = document.getElementById('soPreviewActions');
-      if (actionBar) actionBar.classList.remove('hidden');
-    }
-
-    function printGeneratedSurat() {
-      if (!currentGeneratedSuratHtml) return showToast('Klik Generate Surat terlebih dahulu!', 'error');
-      const win = window.open('', '_blank');
-      win.document.write(`<html><head><title>Cetak Surat ROHIS</title><style>body{margin:0;padding:12px;background:#fff}.surat-sheet{box-shadow:none!important;border:none!important;max-width:100%!important;padding:16px!important}@media print{@page{margin:12mm}}</style></head><body>${currentGeneratedSuratHtml}</body></html>`);
-      win.document.close();
-      win.focus();
-      setTimeout(() => win.print(), 300);
-    }
-
-    function downloadGeneratedSuratWord() {
-      if (!currentGeneratedSuratHtml) return showToast('Klik Generate Surat terlebih dahulu!', 'error');
-      const jenis = document.getElementById('soJenis')?.value || 'Surat_ROHIS';
-      const html = `<html><head><meta charset='utf-8'></head><body>${currentGeneratedSuratHtml}</body></html>`;
-      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${jenis.replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.doc`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    async function saveGeneratedSurat() {
-      if (!currentGeneratedSuratHtml) return showToast('Klik Generate Surat terlebih dahulu!', 'error');
-      const jenis = document.getElementById('soJenis').value;
-      const nomor = document.getElementById('soNomor').value.trim();
-      const penandatangan = document.getElementById('soPenandatangan').value.trim();
-      const nipNisn = document.getElementById('soNipNisn').value.trim();
-      const penerima = document.getElementById('soPenerima').value.trim();
-      const maksud = document.getElementById('soMaksud').value.trim();
-      const tempat = document.getElementById('soTempat').value.trim();
-      const hariTanggal = document.getElementById('soHariTanggal').value.trim();
-      const catatan = document.getElementById('soCatatan').value.trim();
-
-      const list = [...getLaporanList()];
-      list.unshift({
-        id: 'SURAT' + Date.now(),
-        jenis,
-        nomor,
-        penandatangan,
-        nipNisn,
-        penerima,
-        maksud,
-        tempat,
-        tanggal: hariTanggal,
-        catatan,
-        judul: `${jenis} - ${maksud}`,
-        isi: `Nomor: ${nomor || 'Internal'}\nHari/Tanggal: ${hariTanggal}\nTempat: ${tempat}\nPenandatangan: ${penandatangan}${nipNisn ? ' (' + nipNisn + ')' : ''}`,
-        html: currentGeneratedSuratHtml,
-        pembuat: currentUser ? currentUser.Nama : 'Pengurus'
-      });
-      showLoader(true);
-      const res = await callAPI('saveAppSetting', { key: 'custom_laporan', value: JSON.stringify(list) });
-      showLoader(false);
-      showToast(res.success ? 'Surat berhasil disimpan ke Arsip!' : res.message, res.success ? 'success' : 'error');
-      if (res.success) {
-        if (!appData.settings) appData.settings = {};
-        appData.settings.custom_laporan = JSON.stringify(list);
-      }
-    }
-
-    function printLaporanPDF(id) {
-      const item = getLaporanList().find(x => String(x.id) === String(id));
-      if (!item) return;
-      const win = window.open('', '_blank');
-      const body = item.html || `<h1>${item.judul}</h1><p>Jenis: ${item.jenis} | Tanggal: ${item.tanggal} | Pembuat: ${item.pembuat || '-'}</p><pre style="white-space:pre-wrap;font-family:Arial,sans-serif">${item.isi}</pre>`;
-      win.document.write(`<html><head><title>${item.judul}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#111}.surat-sheet{box-shadow:none!important;border:none!important;max-width:100%!important;padding:16px!important}@media print{@page{margin:12mm}}</style></head><body>${body}</body></html>`);
-      win.document.close(); win.focus(); setTimeout(() => win.print(), 300);
-    }
-
-    function downloadLaporanWord(id) {
-      const item = getLaporanList().find(x => String(x.id) === String(id));
-      if (!item) return;
-      const body = item.html || `<h2>${item.judul}</h2><p><b>Jenis:</b> ${item.jenis} | <b>Tanggal:</b> ${item.tanggal}</p><hr><p style="white-space:pre-line">${item.isi}</p>`;
-      const blob = new Blob(['\ufeff', `<html><head><meta charset='utf-8'></head><body>${body}</body></html>`], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `${item.judul.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    }
-
-    function renderLaporan(el) {
-      const tabsHtml = `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="flex flex-wrap bg-white p-1.5 rounded-2xl border border-emerald-100 shadow-sm gap-1">
-            <button type="button" onclick="switchLaporanTab('otomatis')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${laporanActiveTab === 'otomatis' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 hover:bg-emerald-50'}">
-              <i class="fa-solid fa-file-signature mr-1.5"></i> Bikin Surat
-            </button>
-            <button type="button" onclick="switchLaporanTab('riwayat')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${laporanActiveTab === 'riwayat' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-indigo-50'}">
-              <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Arsip Surat
-            </button>
-            <button type="button" onclick="switchLaporanTab('surat')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${laporanActiveTab === 'surat' ? 'bg-sky-600 text-white shadow' : 'text-slate-600 hover:bg-sky-50'}">
-              <i class="fa-solid fa-file-word mr-1.5"></i> File Word Drive
-            </button>
-          </div>
-          <a href="${SURAT_DRIVE_URL}" target="_blank" class="px-4 py-2 rounded-xl bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-            <i class="fa-brands fa-google-drive"></i> Folder Drive Surat
+          <a href="${LAPORAN_DRIVE_URL}" target="_blank" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2.5 rounded-xl text-xs shadow flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-up-right-from-square"></i> Buka Folder Drive
           </a>
-        </div>`;
+        </div>
 
-      if (laporanActiveTab === 'surat') {
-        el.innerHTML = `<div class="space-y-5">
-          ${tabsHtml}
-          <div class="rohis-card p-6 border-t-4 border-t-sky-500">
-            <h3 class="font-extrabold text-base text-slate-800 mb-1"><i class="fa-solid fa-cloud-arrow-up text-sky-600 mr-1.5"></i> Upload File Surat (Word)</h3>
-            <p class="text-xs text-slate-500 mb-4">File Word (.doc / .docx) yang Anda upload akan langsung tersimpan ke folder Google Drive ROHIS.</p>
-            <form onsubmit="submitUploadSuratDrive(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm items-end">
-              <div class="sm:col-span-5">
-                <label class="block text-xs font-bold text-slate-600 mb-1">Nama File / Judul Surat</label>
-                <input id="suratDriveNama" required placeholder="Contoh: Surat Undangan Rapat.docx" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
-              </div>
-              <div class="sm:col-span-5">
-                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih File Word (.doc / .docx)</label>
-                <input id="suratDriveFile" type="file" required accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="w-full border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs">
-              </div>
-              <div class="sm:col-span-2">
-                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
-                  <i class="fa-solid fa-upload mr-1"></i> Upload
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="rohis-card p-6">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-folder-open text-amber-500 mr-1.5"></i> Daftar File Surat di Google Drive</h3>
-              <button type="button" onclick="loadDriveSuratFiles(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                <i class="fa-solid fa-rotate mr-1"></i> Muat Ulang
-              </button>
+        <div class="rohis-card p-6 border-t-4 border-t-emerald-600">
+          <h3 class="font-extrabold text-base text-slate-800 mb-1"><i class="fa-solid fa-cloud-arrow-up text-emerald-600 mr-1.5"></i> Input Contoh Laporan Baru</h3>
+          <p class="text-xs text-slate-500 mb-4">File yang diupload akan langsung disimpan ke folder Google Drive contoh laporan.</p>
+          <form onsubmit="submitUploadContohLaporan(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm items-end">
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama / Judul Contoh Laporan</label>
+              <input id="contohLaporanNama" required placeholder="Contoh: Contoh Laporan Bulanan.docx" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${driveSuratFiles.map(f => `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-300 transition flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-file-word"></i></div>
-                    <div class="min-w-0">
-                      <p class="font-bold text-sm text-slate-800 truncate">${f.name}</p>
-                      <p class="text-[11px] text-slate-400">Diperbarui: ${f.date || '-'}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <a href="${f.url}" target="_blank" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit/Cetak</a>
-                    <a href="${f.downloadUrl}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-bold"><i class="fa-solid fa-download"></i></a>
-                  </div>
-                </div>
-              `).join('') || `<div class="md:col-span-2 text-center py-8 text-slate-400 text-xs">${driveSuratLoaded ? 'Belum ada file surat di folder Google Drive tersebut.' : 'Klik tombol "Muat Ulang" untuk menampilkan daftar file surat dari Google Drive.'}</div>`}
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pilih File Laporan (.doc, .docx, .pdf)</label>
+              <input id="contohLaporanFile" type="file" required accept=".doc,.docx,.pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" class="w-full border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs">
             </div>
-          </div>
-        </div>`;
-        return;
-      }
-
-      if (laporanActiveTab === 'riwayat') {
-        const list = getLaporanList();
-        el.innerHTML = `<div class="space-y-5">
-          ${tabsHtml}
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${list.map(item => `
-              <div class="rohis-card p-5 flex flex-col justify-between gap-3">
-                <div>
-                  <div class="flex justify-between mb-2">
-                    <span class="badge bg-emerald-100 text-emerald-800">${item.jenis}</span>
-                    <span class="text-[11px] text-slate-400">${item.tanggal || '-'}</span>
-                  </div>
-                  <h4 class="font-extrabold text-sm text-slate-800">${item.judul}</h4>
-                  <p class="text-xs text-slate-500 mt-1 whitespace-pre-line line-clamp-3">${item.isi || '-'}</p>
-                </div>
-                <div class="flex justify-between items-center pt-2 border-t text-[11px] gap-2">
-                  <span class="text-slate-400 truncate">Oleh: ${item.pembuat || '-'}</span>
-                  <div class="flex gap-1.5 flex-shrink-0">
-                    <button onclick="printLaporanPDF('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold hover:bg-rose-100"><i class="fa-solid fa-print mr-1"></i>Print/PDF</button>
-                    <button onclick="downloadLaporanWord('${item.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold hover:bg-sky-100"><i class="fa-solid fa-file-word mr-1"></i>Word</button>
-                  </div>
-                </div>
-              </div>
-            `).join('') || '<div class="rohis-card p-8 text-center text-slate-400 md:col-span-2 text-sm">Belum ada arsip surat tersimpan.</div>'}
-          </div>
-        </div>`;
-        return;
-      }
-
-      const kop = getKopSuratData();
-      const jenisOptions = SURAT_JENIS_LIST.map(j => `<option value="${j}">${j}</option>`).join('');
-
-      el.innerHTML = `<div class="space-y-4">
-        ${tabsHtml}
-
-        <!-- PANEL EDIT KOP SURAT -->
-        <div class="rohis-card p-4 border-l-4 border-l-emerald-600">
-          <p class="text-xs font-extrabold text-slate-800 mb-2.5"><i class="fa-solid fa-stamp text-emerald-600 mr-1.5"></i> Edit Kop Surat</p>
-          <form onsubmit="saveKopSuratSettings(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
-            <input id="kopInstansi" required value="${kop.instansi.replace(/"/g, '&quot;')}" placeholder="Baris 1 (Instansi / Dinas)" class="sm:col-span-4 border border-slate-200 p-2 rounded-xl">
-            <input id="kopLembaga" required value="${kop.lembaga.replace(/"/g, '&quot;')}" placeholder="Baris 2 (Nama Ekstrakurikuler / ROHIS)" class="sm:col-span-4 border border-slate-200 p-2 rounded-xl font-semibold">
-            <input id="kopAlamat" required value="${kop.alamat.replace(/"/g, '&quot;')}" placeholder="Baris 3 (Alamat & Periode)" class="sm:col-span-4 border border-slate-200 p-2 rounded-xl">
-            <div class="sm:col-span-12 flex justify-end">
-              <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition">
-                <i class="fa-solid fa-check mr-1"></i> Simpan Kop Surat
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full btn-primary py-2.5 rounded-xl text-xs">
+                <i class="fa-solid fa-upload mr-1"></i> Simpan
               </button>
             </div>
           </form>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-5 bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200">
-            <div class="bg-sky-600 text-white px-5 py-3 font-extrabold text-sm flex items-center gap-2">
-              <i class="fa-solid fa-file-pen"></i> Form Bikin Surat
-            </div>
-            <form onsubmit="generateSuratOtomatis(event)" class="p-5 space-y-3 text-sm">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Surat</label>
-                <select id="soJenis" required class="w-full border border-slate-200 p-2.5 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  ${jenisOptions}
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Nomor Surat <span class="text-slate-400 font-normal">(Opsional — kosongkan untuk surat internal)</span></label>
-                <input id="soNomor" placeholder="Contoh: 012/ROHIS/SMAN1JGL/I/2027 (boleh kosong)" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Judul / Maksud / Kegiatan</label>
-                <textarea id="soMaksud" required rows="2" placeholder="Contoh: Undangan Rapat Koordinasi / Pengajuan Dana Kegiatan" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Tempat / Lokasi</label>
-                <input id="soTempat" required placeholder="Contoh: Ruang Bale Rancage SMAN 1 Jonggol" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Hari / Tanggal</label>
-                <input id="soHariTanggal" required placeholder="Contoh: Jumat, 15 Januari 2027" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">Penandatangan (Pembina / Ketua)</label>
-                  <select id="soPenandatangan" required class="w-full border border-slate-200 p-2.5 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="Ketua ROHIS">Ketua ROHIS</option>
-                    <option value="Pembina ROHIS">Pembina ROHIS</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">NIP / NISN</label>
-                  <input id="soNipNisn" placeholder="Contoh: NIP. 19820520... / NISN. 0096..." class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Penerima / Pihak Terkait / Ringkasan Peserta</label>
-                <input id="soPenerima" required placeholder="Nama penerima, instansi, atau ringkasan peserta" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Penutup / Tambahan</label>
-                <textarea id="soCatatan" rows="2" placeholder="Catatan tambahan atau penutup surat..." class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-              </div>
-
-              <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm shadow">
-                <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Generate Surat
-              </button>
-            </form>
+        <div class="rohis-card p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-folder-open text-amber-500 mr-1.5"></i> Daftar Contoh Laporan di Google Drive (${driveLaporanFiles.length})</h3>
+            <button type="button" onclick="loadDriveLaporanFiles(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              <i class="fa-solid fa-rotate mr-1"></i> Muat Ulang
+            </button>
           </div>
-
-          <div class="lg:col-span-7 bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200">
-            <div class="bg-emerald-600 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-              <span class="font-extrabold text-sm flex items-center gap-2"><i class="fa-solid fa-eye"></i> Preview Surat</span>
-              <div id="soPreviewActions" class="${currentGeneratedSuratHtml ? '' : 'hidden'} flex flex-wrap gap-1.5">
-                <button type="button" onclick="saveGeneratedSurat()" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-bold shadow-sm transition">
-                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Surat
-                </button>
-                <button type="button" onclick="printGeneratedSurat()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold shadow-sm transition">
-                  <i class="fa-solid fa-print mr-1"></i> Print Surat
-                </button>
-                <button type="button" onclick="downloadGeneratedSuratWord()" class="px-3 py-1.5 rounded-lg bg-sky-500 text-white hover:bg-sky-600 text-xs font-bold shadow-sm transition">
-                  <i class="fa-solid fa-file-word mr-1"></i> Word
-                </button>
-              </div>
-            </div>
-            <div id="soPreviewContainer" class="p-4 sm:p-6 bg-slate-200/70 min-h-[520px] flex items-center justify-center overflow-x-auto">
-              ${currentGeneratedSuratHtml ? currentGeneratedSuratHtml : `
-                <div class="text-center text-slate-500">
-                  <i class="fa-regular fa-file-lines text-5xl mb-3 opacity-50"></i>
-                  <p class="text-sm font-semibold">Isi form surat di sebelah kiri, lalu klik <b>Generate Surat</b><br>untuk melihat preview surat beserta kop surat dan tanda tangan.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${driveLaporanFiles.map(f => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-300 transition flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-file-lines"></i></div>
+                  <div class="min-w-0">
+                    <p class="font-bold text-sm text-slate-800 truncate">${f.name}</p>
+                    <p class="text-[11px] text-slate-400">Diperbarui: ${f.date || '-'}</p>
+                  </div>
                 </div>
-              `}
-            </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                  <a href="${f.url}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold"><i class="fa-solid fa-eye mr-1"></i> Buka</a>
+                  <a href="${f.downloadUrl}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-bold"><i class="fa-solid fa-download"></i></a>
+                </div>
+              </div>
+            `).join('') || `<div class="md:col-span-2 text-center py-8 text-slate-400 text-xs">${driveLaporanLoaded ? 'Belum ada file contoh laporan di folder Google Drive tersebut.' : 'Sedang memuat daftar contoh laporan dari Google Drive...'}</div>`}
           </div>
         </div>
       </div>`;
