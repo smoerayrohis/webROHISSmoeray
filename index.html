@@ -97,9 +97,6 @@
   <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 border border-white/20">
       <div class="text-center mb-7">
-        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shadow-sm">
-          <i class="fa-solid fa-mosque"></i>
-        </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight leading-tight">WEB ROHIS<br>SMAN 1 JONGGOL</h1>
         <p class="text-xs text-slate-500 font-semibold mt-1.5">Sistem Informasi Anggota</p>
       </div>
@@ -773,76 +770,288 @@
     }
 
     // ==================== 1. DASHBOARD ====================
+    function getHadistCollection() {
+      const defaults = [
+        { teks: '“Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.”', sumber: 'HR. Ahmad & Thabrani' },
+        { teks: '“Menuntut ilmu itu wajib atas setiap Muslim.”', sumber: 'HR. Ibnu Majah' },
+        { teks: '“Senyummu di hadapan saudaramu adalah sedekah.”', sumber: 'HR. Tirmidzi' },
+        { teks: '“Barangsiapa menempuh suatu jalan untuk mencari ilmu, maka Allah akan memudahkan baginya jalan menuju surga.”', sumber: 'HR. Muslim' }
+      ];
+      try {
+        if (appData.settings && appData.settings.custom_hadist_list) {
+          const parsed = JSON.parse(appData.settings.custom_hadist_list);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return [...defaults, ...parsed];
+          }
+        }
+      } catch (e) {}
+      return defaults;
+    }
+
+    let selectedHadistOffset = 0;
+
+    async function submitNewHadist(e) {
+      e.preventDefault();
+      const teksInput = document.getElementById('newHadistTeks')?.value.trim() || '';
+      const sumberInput = document.getElementById('newHadistSumber')?.value.trim() || '';
+      if (!teksInput || !sumberInput) return showToast('Isi teks hadist dan sumber periwayatannya.', 'error');
+
+      const formattedTeks = teksInput.startsWith('“') || teksInput.startsWith('"') ? teksInput : `“${teksInput}”`;
+      let existingCustom = [];
+      try {
+        if (appData.settings && appData.settings.custom_hadist_list) {
+          const parsed = JSON.parse(appData.settings.custom_hadist_list);
+          if (Array.isArray(parsed)) existingCustom = parsed;
+        }
+      } catch (err) {}
+
+      const updatedCustom = [...existingCustom, { teks: formattedTeks, sumber: sumberInput }];
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'custom_hadist_list', value: JSON.stringify(updatedCustom) });
+      showLoader(false);
+      if (res && res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.custom_hadist_list = JSON.stringify(updatedCustom);
+        selectedHadistOffset = 0;
+        showToast('Hadist pilihan baru berhasil ditambahkan!');
+        renderDashboard(document.getElementById('mainContent'));
+      } else {
+        showToast((res && res.message) || 'Gagal menyimpan hadist baru.', 'error');
+      }
+    }
+
+    function cycleHadist(step = 1) {
+      const list = getHadistCollection();
+      if (!list.length) return;
+      selectedHadistOffset = (selectedHadistOffset + step + list.length) % list.length;
+      renderDashboard(document.getElementById('mainContent'));
+    }
+
+    function isStudentAnggotaDashboard(u) {
+      const role = String(u.Role || '').trim().toUpperCase();
+      const jab = String(u.Jabatan || '').trim().toUpperCase();
+      const div = String(u.Divisi || '').trim().toUpperCase();
+      if (
+        role.includes('ADMIN') || jab.includes('ADMIN') ||
+        role.includes('PEMBINA') || jab.includes('PEMBINA') ||
+        role.includes('MENTOR') || jab.includes('MENTOR') ||
+        role.includes('GURU') || jab.includes('GURU') ||
+        role.includes('ALUMNI') || jab.includes('ALUMNI')
+      ) {
+        return false;
+      }
+      const allowedTokens = ['KETUA', 'WAKIL', 'SEKRETARIS', 'SEKERTARIS', 'BENDAHARA', 'KOORDINATOR', 'KOOR', 'ANGGOTA'];
+      const matchesRoleOrJab = allowedTokens.some(tok => role.includes(tok) || jab.includes(tok));
+      const hasDivisi = ['DAKWAH', 'KESENIAN', 'MEDIA', 'HUMAS', 'DIVISI'].some(d => div.includes(d) || jab.includes(d));
+      return matchesRoleOrJab || hasDivisi;
+    }
+
     function renderDashboard(el) {
       const masuk = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'MASUK').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const saldo = masuk - keluar;
+      const prokerList = appData.proker || [];
       const jadwalList = appData.jadwal || [];
+      const totalAbsen = (appData.absenLog || []).length;
       const statusMap = getMemberStatusMap();
+
       const activeMembersCount = (appData.users || []).filter(u => {
-        const r = String(u.Role || '').toUpperCase();
-        const j = String(u.Jabatan || '').toUpperCase();
-        if (r.includes('ADMIN') || j.includes('ADMIN')) return false;
+        if (!isStudentAnggotaDashboard(u)) return false;
         return (statusMap[String(u.ID)] || 'AKTIF') === 'AKTIF';
       }).length;
 
-      const hadistList = [
-        { teks: '“Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.”', sumber: 'HR. Ahmad & Thabrani' },
-        { teks: '“Menuntut ilmu itu wajib atas setiap Muslim.”', sumber: 'HR. Ibnu Majah' },
-        { teks: '“Senyummu di hadapan saudaramu adalah sedekah.”', sumber: 'HR. Tirmidzi' }
-      ];
-      const hToday = hadistList[new Date().getDate() % hadistList.length];
+      const hadistList = getHadistCollection();
+      const baseIdx = new Date().getDate() % hadistList.length;
+      const activeHadistIdx = (baseIdx + selectedHadistOffset) % hadistList.length;
+      const hToday = hadistList[activeHadistIdx];
+
+      const now = new Date();
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const currentMonthName = monthNames[now.getMonth()];
+      const currentYear = now.getFullYear();
+      const todayDate = now.getDate();
+
+      const firstDay = new Date(currentYear, now.getMonth(), 1).getDay();
+      const daysInMonth = new Date(currentYear, now.getMonth() + 1, 0).getDate();
+      let calCells = '';
+      for (let i = 0; i < firstDay; i++) {
+        calCells += `<div class="h-7"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === todayDate;
+        calCells += `<div class="h-7 w-7 mx-auto flex items-center justify-center rounded-full text-[11px] font-semibold ${isToday ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'text-slate-600'}">${d}</div>`;
+      }
+
+      const activeDays = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
+      const barHeights = [40, 65, 35, 92, 55, 78, 48];
 
       el.innerHTML = `<div class="space-y-5">
         <div class="hadist-bg rounded-3xl p-6 sm:p-7 text-white shadow-xl relative overflow-hidden">
-          <span class="badge bg-white/20 text-white mb-3"><i class="fa-solid fa-book-open mr-1"></i> Hadist Pilihan Harian</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="badge bg-white/20 text-white"><i class="fa-solid fa-book-open mr-1"></i> Hadist Pilihan (${activeHadistIdx + 1}/${hadistList.length})</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="cycleHadist(-1)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition" title="Hadist Sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+              <button type="button" onclick="cycleHadist(1)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition" title="Hadist Berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
           <p class="text-lg sm:text-xl font-extrabold leading-relaxed max-w-3xl">${hToday.teks}</p>
           <p class="text-xs text-emerald-100 font-semibold mt-2">— ${hToday.sumber}</p>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rohis-card p-5 border-l-4 border-l-emerald-500">
-            <p class="text-xs font-bold text-slate-400">Saldo Kas ROHIS</p>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${formatRupiah(saldo)}</p>
-          </div>
-          <div class="rohis-card p-5 border-l-4 border-l-sky-500">
-            <p class="text-xs font-bold text-slate-400">Program Kerja</p>
-            <p class="text-2xl font-extrabold text-sky-700 mt-1">${(appData.proker || []).length} Proker</p>
-          </div>
-          <div class="rohis-card p-5 border-l-4 border-l-amber-500">
-            <p class="text-xs font-bold text-slate-400">Anggota Aktif</p>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1">${activeMembersCount} Siswa</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-7 rohis-card p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-calendar-day text-sky-600 mr-1.5"></i> Jadwal Terdekat</h3>
-              <button onclick="navigate('jadwal')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat Semua</button>
-            </div>
-            <div class="space-y-2.5">
-              ${jadwalList.slice(0, 4).map(j => `
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
-                  <div>
-                    <p class="font-bold text-sm text-slate-800">${j.Kegiatan}</p>
-                    <p class="text-[11px] text-slate-500">${j.Tempat} • ${j.Waktu}</p>
-                  </div>
-                  <span class="badge bg-sky-100 text-sky-800">${j.Tanggal}</span>
-                </div>
-              `).join('') || '<p class="text-xs text-slate-400 py-6 text-center">Belum ada jadwal kegiatan.</p>'}
-            </div>
-          </div>
-
-          <div class="lg:col-span-5 rohis-dark-card p-6 flex flex-col justify-between">
-            <div>
-              <span class="badge bg-amber-400 text-amber-950 mb-3"><i class="fa-solid fa-bolt mr-1"></i> Interaktif</span>
-              <h3 class="font-extrabold text-xl">Kuis Islami ROHIS</h3>
-              <p class="text-xs text-emerald-100 mt-1.5 leading-relaxed">Uji wawasan keislamanmu melalui kuis singkat yang seru dan edukatif.</p>
-            </div>
-            <button onclick="navigate('kuis')" class="mt-5 bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold px-5 py-2.5 rounded-xl text-xs transition self-start shadow">
-              <i class="fa-solid fa-play mr-1.5"></i> Mulai Kuis Sekarang
+          <form onsubmit="submitNewHadist(event)" class="mt-4 pt-4 border-t border-white/15 grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+            <input id="newHadistTeks" required placeholder="Tambah teks hadist pilihan lainnya..." class="sm:col-span-6 px-3.5 py-2 rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300">
+            <input id="newHadistSumber" required placeholder="Sumber / Riwayat (cth: HR. Bukhari)" class="sm:col-span-4 px-3.5 py-2 rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300">
+            <button type="submit" class="sm:col-span-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold py-2 px-3 rounded-xl transition shadow flex items-center justify-center gap-1">
+              <i class="fa-solid fa-plus"></i> Tambah
             </button>
+          </form>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <div class="xl:col-span-8 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="rohis-card p-5 border-l-4 border-l-emerald-500">
+                <p class="text-xs font-bold text-slate-400">Saldo Kas ROHIS</p>
+                <p class="text-2xl font-extrabold text-emerald-700 mt-1">${formatRupiah(saldo)}</p>
+              </div>
+              <div class="rohis-card p-5 border-l-4 border-l-sky-500">
+                <p class="text-xs font-bold text-slate-400">Program Kerja</p>
+                <p class="text-2xl font-extrabold text-sky-700 mt-1">${prokerList.length} Proker</p>
+              </div>
+              <div class="rohis-card p-5 border-l-4 border-l-amber-500">
+                <p class="text-xs font-bold text-slate-400">Anggota Aktif</p>
+                <p class="text-2xl font-extrabold text-amber-600 mt-1">${activeMembersCount} Siswa</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="rohis-card p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <h4 class="font-bold text-base text-slate-800">Aktivitas Absensi</h4>
+                    <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">Mingguan</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mb-5"><span class="text-emerald-600 font-bold">+${totalAbsen}</span> log absen tercatat di database</p>
+                </div>
+                <div class="flex items-end justify-between gap-2 h-36 px-1">
+                  ${barHeights.map((h, i) => `
+                    <div class="flex flex-col items-center gap-2 flex-1">
+                      <div class="w-2.5 rounded-full transition-all ${i === 3 ? 'bg-emerald-600 shadow-md shadow-emerald-200' : 'bg-emerald-200'}" style="height:${h}%"></div>
+                      <span class="text-[10px] font-semibold text-slate-400">${activeDays[i]}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="rohis-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-calendar-day text-sky-600 mr-1.5"></i> Jadwal Terdekat</h3>
+                  <button onclick="navigate('jadwal')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat Semua</button>
+                </div>
+                <div class="space-y-2.5">
+                  ${jadwalList.slice(0, 4).map(j => `
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+                      <div>
+                        <p class="font-bold text-sm text-slate-800">${j.Kegiatan}</p>
+                        <p class="text-[11px] text-slate-500">${j.Tempat} • ${j.Waktu}</p>
+                      </div>
+                      <span class="badge bg-sky-100 text-sky-800">${j.Tanggal}</span>
+                    </div>
+                  `).join('') || '<p class="text-xs text-slate-400 py-6 text-center">Belum ada jadwal kegiatan.</p>'}
+                </div>
+              </div>
+            </div>
+
+            <div class="rohis-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-base text-slate-800">Program Kerja Berjalan</h4>
+                <button onclick="navigate('proker')" class="w-7 h-7 rounded-full btn-primary flex items-center justify-center text-xs"><i class="fa-solid fa-plus"></i></button>
+              </div>
+              <div class="space-y-3">
+                ${prokerList.slice(0, 3).map((p, idx) => {
+                  const st = String(p.Status || '').toUpperCase();
+                  const pct = st.includes('SELESAI') || st.includes('TERLAKSANA') ? 100 : (st.includes('PERSIAP') ? 30 : 65);
+                  const iconBg = ['bg-emerald-100 text-emerald-700', 'bg-teal-100 text-teal-700', 'bg-amber-100 text-amber-700'][idx % 3];
+                  return `
+                    <div class="flex items-center justify-between gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-diagram-project"></i></div>
+                        <div class="min-w-0">
+                          <p class="font-bold text-sm text-slate-800 truncate">${p.Nama_Program}</p>
+                          <p class="text-[11px] text-slate-400 truncate">PJ: ${p.PJ} • Divisi ${p.Divisi}</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-4 flex-shrink-0">
+                        <div class="hidden sm:block text-right">
+                          <p class="text-[10px] text-slate-400 font-semibold uppercase">Target</p>
+                          <p class="text-xs font-bold text-slate-800">${p.Target_Tanggal || '-'}</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-[10px] font-extrabold text-emerald-900" style="background: conic-gradient(#10b981 ${pct}%, #e2e8f0 0);">
+                          <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center">${pct}%</div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('') || '<p class="text-xs text-slate-400 text-center py-4">Belum ada program kerja.</p>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-4 space-y-5">
+            <div class="rohis-dark-card p-6 relative overflow-hidden">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-white text-emerald-700 flex items-center justify-center text-xs"><i class="fa-solid fa-mosque"></i></span>
+                <span class="font-bold text-sm tracking-tight">ROHIS SMAN 1 Jonggol</span>
+              </div>
+              <h4 class="font-extrabold text-lg leading-snug mb-1">Portal Pengurus & Anggota</h4>
+              <p class="text-xs text-emerald-100 mb-4">Anda login sebagai <strong>${currentUser ? currentUser.Jabatan : '-'} (${currentUser ? currentUser.Role : '-'})</strong>.</p>
+              <button onclick="openProfileModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2 rounded-lg text-xs transition">Lihat Profil Saya</button>
+            </div>
+
+            <div class="rohis-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-sm text-slate-800">${currentMonthName} ${currentYear}</h4>
+                <span class="badge bg-emerald-100 text-emerald-800">Hari ini</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-2">
+                <div>M</div><div>S</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div>
+              </div>
+              <div class="grid grid-cols-7 gap-y-1.5 text-center">
+                ${calCells}
+              </div>
+            </div>
+
+            <div class="rohis-dark-card p-6 flex flex-col justify-between">
+              <div>
+                <span class="badge bg-amber-400 text-amber-950 mb-3"><i class="fa-solid fa-bolt mr-1"></i> Interaktif</span>
+                <h3 class="font-extrabold text-xl">Kuis Islami ROHIS</h3>
+                <p class="text-xs text-emerald-100 mt-1.5 leading-relaxed">Uji wawasan keislamanmu melalui kuis singkat yang seru dan edukatif.</p>
+              </div>
+              <button onclick="navigate('kuis')" class="mt-5 bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold px-5 py-2.5 rounded-xl text-xs transition self-start shadow">
+                <i class="fa-solid fa-play mr-1.5"></i> Mulai Kuis Sekarang
+              </button>
+            </div>
+
+            <div class="rohis-card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-bold text-sm text-slate-800">Aksi Cepat</h4>
+              </div>
+              <div class="space-y-2.5">
+                <button onclick="navigate('absen')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 transition text-left">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-qrcode"></i></div>
+                    <div><p class="font-bold text-xs text-slate-800">Absen Code</p><p class="text-[10px] text-slate-400">Input kehadiran kegiatan</p></div>
+                  </div>
+                  <span class="badge bg-emerald-100 text-emerald-800">Buka</span>
+                </button>
+                <button onclick="navigate('aspirasi')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 transition text-left">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-comment-dots"></i></div>
+                    <div><p class="font-bold text-xs text-slate-800">Kotak Aspirasi</p><p class="text-[10px] text-slate-400">Kirim saran & masukan</p></div>
+                  </div>
+                  <span class="badge bg-amber-100 text-amber-800">Kirim</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>`;
