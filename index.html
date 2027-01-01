@@ -603,8 +603,529 @@
       }
     }
 
+    // ==================== 1. DASHBOARD ====================
+    function renderDashboard(el) {
+      const masuk = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'MASUK').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
+      const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
+      const saldo = masuk - keluar;
+      const jadwalList = appData.jadwal || [];
+      const hadistList = [
+        { teks: '“Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.”', sumber: 'HR. Ahmad & Thabrani' },
+        { teks: '“Menuntut ilmu itu wajib atas setiap Muslim.”', sumber: 'HR. Ibnu Majah' },
+        { teks: '“Senyummu di hadapan saudaramu adalah sedekah.”', sumber: 'HR. Tirmidzi' }
+      ];
+      const hToday = hadistList[new Date().getDate() % hadistList.length];
+
+      el.innerHTML = `<div class="space-y-5">
+        <!-- 1. HADIST PILIHAN HARIAN -->
+        <div class="hadist-bg rounded-3xl p-6 sm:p-7 text-white shadow-xl relative overflow-hidden">
+          <span class="badge bg-white/20 text-white mb-3"><i class="fa-solid fa-book-open mr-1"></i> Hadist Pilihan Harian</span>
+          <p class="text-lg sm:text-xl font-extrabold leading-relaxed max-w-3xl">${hToday.teks}</p>
+          <p class="text-xs text-emerald-100 font-semibold mt-2">— ${hToday.sumber}</p>
+        </div>
+
+        <!-- 2. RINGKASAN SALDO KAS, ANGGOTA, PROKER -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rohis-card p-5 border-l-4 border-l-emerald-500">
+            <p class="text-xs font-bold text-slate-400">Saldo Kas ROHIS</p>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${formatRupiah(saldo)}</p>
+          </div>
+          <div class="rohis-card p-5 border-l-4 border-l-sky-500">
+            <p class="text-xs font-bold text-slate-400">Program Kerja</p>
+            <p class="text-2xl font-extrabold text-sky-700 mt-1">${(appData.proker || []).length} Proker</p>
+          </div>
+          <div class="rohis-card p-5 border-l-4 border-l-amber-500">
+            <p class="text-xs font-bold text-slate-400">Anggota Terdaftar</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">${(appData.users || []).length} Siswa</p>
+          </div>
+        </div>
+
+        <!-- 3. JADWAL TERDEKAT & BANNER KUIS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 rohis-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-calendar-day text-sky-600 mr-1.5"></i> Jadwal Terdekat</h3>
+              <button onclick="navigate('jadwal')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat Semua</button>
+            </div>
+            <div class="space-y-2.5">
+              ${jadwalList.slice(0, 4).map(j => `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-sm text-slate-800">${j.Kegiatan}</p>
+                    <p class="text-[11px] text-slate-500">${j.Tempat} • ${j.Waktu}</p>
+                  </div>
+                  <span class="badge bg-sky-100 text-sky-800">${j.Tanggal}</span>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-400 py-6 text-center">Belum ada jadwal kegiatan.</p>'}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rohis-dark-card p-6 flex flex-col justify-between">
+            <div>
+              <span class="badge bg-amber-400 text-amber-950 mb-3"><i class="fa-solid fa-bolt mr-1"></i> Interaktif</span>
+              <h3 class="font-extrabold text-xl">Kuis Islami ROHIS</h3>
+              <p class="text-xs text-emerald-100 mt-1.5 leading-relaxed">Uji wawasan keislamanmu melalui kuis singkat yang seru dan edukatif.</p>
+            </div>
+            <button onclick="navigate('kuis')" class="mt-5 bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold px-5 py-2.5 rounded-xl text-xs transition self-start shadow">
+              <i class="fa-solid fa-play mr-1.5"></i> Mulai Kuis Sekarang
+            </button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // ==================== 2. PROFIL KEPENGURUSAN 2026/2027 ====================
+    function getProfilKepengurusanData() {
+      const defaults = {
+        visi: 'Terwujudnya generasi pelajar SMAN 1 Jonggol yang berakhlakul karimah, cerdas, peduli, dan solid dalam syiar Islam.',
+        misi: ['Menghidupkan kajian dan pembinaan keislaman rutin.', 'Menguatkan ukhuwah antar anggota dan warga sekolah.', 'Mengoptimalkan syiar Islam yang kreatif dan relevan bagi pelajar.'],
+        prinsip: ['Ikhlas', 'Amanah', 'Ukhuwah', 'Disiplin', 'Istiqomah']
+      };
+      try {
+        if (appData.settings && appData.settings.profil_kepengurusan) {
+          return { ...defaults, ...JSON.parse(appData.settings.profil_kepengurusan) };
+        }
+      } catch (e) {}
+      return defaults;
+    }
+
+    function openEditKepengurusanModal() {
+      const d = getProfilKepengurusanData();
+      document.getElementById('kpVisiInput').value = d.visi || '';
+      document.getElementById('kpMisiInput').value = (d.misi || []).join('\n');
+      document.getElementById('kpPrinsipInput').value = (d.prinsip || []).join(', ');
+      document.getElementById('editKepengurusanModal').classList.remove('hidden');
+    }
+
+    async function saveProfilKepengurusan(e) {
+      e.preventDefault();
+      const payload = {
+        visi: document.getElementById('kpVisiInput').value.trim(),
+        misi: document.getElementById('kpMisiInput').value.split('\n').map(s => s.trim()).filter(Boolean),
+        prinsip: document.getElementById('kpPrinsipInput').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'profil_kepengurusan', value: JSON.stringify(payload) });
+      showLoader(false);
+      showToast(res.success ? 'Profil kepengurusan berhasil diperbarui!' : res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.profil_kepengurusan = JSON.stringify(payload);
+        document.getElementById('editKepengurusanModal').classList.add('hidden');
+        renderProfilKepengurusan(document.getElementById('mainContent'));
+      }
+    }
+
+    function renderProfilKepengurusan(el) {
+      const d = getProfilKepengurusanData();
+      const pilar = [
+        { nama: 'Iman & Takwa', ikon: 'fa-heart', warna: 'bg-emerald-100 text-emerald-700' },
+        { nama: 'Ilmu', ikon: 'fa-book', warna: 'bg-sky-100 text-sky-700' },
+        { nama: 'Akhlak', ikon: 'fa-seedling', warna: 'bg-rose-100 text-rose-700' },
+        { nama: 'Ukhuwah', ikon: 'fa-handshake', warna: 'bg-amber-100 text-amber-700' },
+        { nama: 'Dakwah', ikon: 'fa-bullhorn', warna: 'bg-indigo-100 text-indigo-700' }
+      ];
+      // Tampilkan KETUA, WAKIL, SEKRETARIS, BENDAHARA (sembunyikan ADMIN)
+      const pengurusInti = (appData.users || []).filter(u => {
+        const r = String(u.Role || '').toUpperCase();
+        const j = String(u.Jabatan || '').toUpperCase();
+        if (r === 'ADMIN' || j.includes('ADMIN')) return false;
+        return r.includes('KETUA') || r.includes('WAKIL') || r.includes('SEKRETARIS') || r.includes('BENDAHARA') ||
+               j.includes('KETUA') || j.includes('WAKIL') || j.includes('SEKRETARIS') || j.includes('BENDAHARA');
+      });
+
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="badge bg-white/20 text-white mb-2">Periode 2026 / 2027</span>
+            <h2 class="text-2xl font-extrabold">Profil Kepengurusan ROHIS</h2>
+            <p class="text-xs text-emerald-100 mt-1">Visi, Misi, 5 Pilar, Prinsip & Struktur Inti Pengurus</p>
+          </div>
+          ${isAdmin() ? `<button onclick="openEditKepengurusanModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2.5 rounded-xl text-xs shadow transition"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit Profil (Admin)</button>` : ''}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="rohis-card p-6">
+            <h3 class="font-extrabold text-base text-emerald-800 mb-2"><i class="fa-solid fa-eye mr-1.5"></i> Visi</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">${d.visi}</p>
+          </div>
+          <div class="rohis-card p-6">
+            <h3 class="font-extrabold text-base text-emerald-800 mb-2"><i class="fa-solid fa-bullseye mr-1.5"></i> Misi</h3>
+            <ul class="space-y-1.5 text-sm text-slate-700 list-disc pl-5">${(d.misi || []).map(m => `<li>${m}</li>`).join('')}</ul>
+          </div>
+        </div>
+
+        <div class="rohis-card p-6">
+          <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-columns text-emerald-600 mr-1.5"></i> 5 Pilar ROHIS</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            ${pilar.map(p => `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center"><div class="w-10 h-10 mx-auto rounded-xl ${p.warna} flex items-center justify-center mb-2"><i class="fa-solid ${p.ikon}"></i></div><p class="font-bold text-xs text-slate-800">${p.nama}</p></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="rohis-card p-6">
+          <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-shield-heart text-rose-500 mr-1.5"></i> Prinsip Kepengurusan</h3>
+          <div class="flex flex-wrap gap-2">${(d.prinsip || []).map(pr => `<span class="badge bg-emerald-100 text-emerald-800 px-4 py-1.5 text-xs">${pr}</span>`).join('')}</div>
+        </div>
+
+        <div class="rohis-card p-6">
+          <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-sitemap text-indigo-600 mr-1.5"></i> Struktur Pengurus 2026/2027</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${pengurusInti.map(u => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-700 text-white font-extrabold flex items-center justify-center flex-shrink-0">${String(u.Nama || 'P').charAt(0).toUpperCase()}</div>
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-slate-800 truncate">${u.Nama}</p>
+                  <p class="text-[11px] font-semibold text-emerald-700 truncate">${u.Jabatan || u.Role}</p>
+                  <p class="text-[10px] text-slate-400">Kelas ${u.Kelas || '-'}</p>
+                </div>
+              </div>
+            `).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-4">Belum ada data pengurus inti.</p>'}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // ==================== 3. KUIS ISLAMI INTERAKTIF ====================
+    let kuisIdx = 0;
+    let kuisSkor = 0;
+
+    function getKuisList() {
+      const defaults = [
+        { q: 'Siapakah nabi yang menerima wahyu kitab Zabur?', opts: ['Nabi Musa AS', 'Nabi Daud AS', 'Nabi Isa AS', 'Nabi Ibrahim AS'], ans: 1 },
+        { q: 'Berapakah jumlah surat dalam Al-Qur’an?', opts: ['110 Surat', '112 Surat', '114 Surat', '120 Surat'], ans: 2 }
+      ];
+      try {
+        if (appData.settings && appData.settings.custom_kuis) {
+          const parsed = JSON.parse(appData.settings.custom_kuis);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return defaults;
+    }
+
+    function answerKuis(choiceIdx) {
+      const list = getKuisList();
+      if (choiceIdx === list[kuisIdx].ans) {
+        kuisSkor++;
+        showToast('Jawaban Benar! MasyaAllah 🎉');
+      } else {
+        showToast('Kurang tepat, terus semangat belajar!', 'error');
+      }
+      kuisIdx++;
+      renderKuis(document.getElementById('mainContent'));
+    }
+
+    async function submitNewKuis(e) {
+      e.preventDefault();
+      const q = document.getElementById('kqText').value.trim();
+      const opts = [
+        document.getElementById('kqOpt0').value.trim(),
+        document.getElementById('kqOpt1').value.trim(),
+        document.getElementById('kqOpt2').value.trim(),
+        document.getElementById('kqOpt3').value.trim()
+      ];
+      const ans = Number(document.getElementById('kqAns').value);
+      const list = [...getKuisList(), { q, opts, ans }];
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'custom_kuis', value: JSON.stringify(list) });
+      showLoader(false);
+      showToast(res.success ? 'Soal kuis baru berhasil ditambahkan!' : res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.custom_kuis = JSON.stringify(list);
+        e.target.reset();
+        renderKuis(document.getElementById('mainContent'));
+      }
+    }
+
+    function renderKuis(el) {
+      const list = getKuisList();
+      const isDone = kuisIdx >= list.length;
+      const cur = list[kuisIdx];
+
+      el.innerHTML = `<div class="max-w-3xl mx-auto space-y-5">
+        <div class="rohis-card p-6 sm:p-8 text-center">
+          ${isDone ? `
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-3"><i class="fa-solid fa-trophy"></i></div>
+            <h3 class="font-extrabold text-2xl text-slate-800">Kuis Selesai!</h3>
+            <p class="text-sm text-slate-500 mt-1">Skor Anda: <strong class="text-emerald-700">${kuisSkor} / ${list.length}</strong></p>
+            <button onclick="kuisIdx=0;kuisSkor=0;renderKuis(document.getElementById('mainContent'))" class="mt-5 btn-primary px-6 py-2.5 rounded-xl text-sm">Main Lagi</button>
+          ` : `
+            <div class="flex justify-between items-center mb-4 text-xs font-bold text-slate-500">
+              <span>Soal ${kuisIdx + 1} dari ${list.length}</span>
+              <span class="badge bg-amber-100 text-amber-800">Skor: ${kuisSkor}</span>
+            </div>
+            <h3 class="font-extrabold text-lg sm:text-xl text-slate-800 mb-6">${cur.q}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${cur.opts.map((opt, idx) => `<button onclick="answerKuis(${idx})" class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-600 hover:text-white font-semibold text-sm transition text-left">${String.fromCharCode(65 + idx)}. ${opt}</button>`).join('')}
+            </div>
+          `}
+        </div>
+
+        ${isAdminOrSekretaris() ? `
+        <div class="rohis-card p-6 border-t-4 border-t-amber-500">
+          <h4 class="font-extrabold text-sm text-slate-800 mb-3"><i class="fa-solid fa-circle-plus text-amber-500 mr-1.5"></i> Tambah Soal Kuis Baru (Admin & Sekretaris)</h4>
+          <form onsubmit="submitNewKuis(event)" class="space-y-3 text-sm">
+            <input id="kqText" required placeholder="Tulis pertanyaan kuis..." class="w-full border p-2.5 rounded-xl">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="kqOpt0" required placeholder="Pilihan A" class="border p-2.5 rounded-xl">
+              <input id="kqOpt1" required placeholder="Pilihan B" class="border p-2.5 rounded-xl">
+              <input id="kqOpt2" required placeholder="Pilihan C" class="border p-2.5 rounded-xl">
+              <input id="kqOpt3" required placeholder="Pilihan D" class="border p-2.5 rounded-xl">
+            </div>
+            <div class="flex flex-wrap gap-3 items-center">
+              <select id="kqAns" class="border p-2.5 rounded-xl bg-white"><option value="0">Jawaban: A</option><option value="1">Jawaban: B</option><option value="2">Jawaban: C</option><option value="3">Jawaban: D</option></select>
+              <button type="submit" class="btn-primary px-5 py-2.5 rounded-xl text-xs">Simpan Soal</button>
+            </div>
+          </form>
+        </div>` : ''}
+      </div>`;
+    }
+
+    // ==================== 4. PROGRAM KERJA ====================
+    function renderProker(el) {
+      const canAdd = canEditModule('PROKER');
+      el.innerHTML = `<div class="space-y-5">
+        ${canAdd ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Program Kerja</h3><form onsubmit="submitProker(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="pkNama" required placeholder="Nama Program" class="border p-2.5 rounded-xl"><input id="pkDivisi" required placeholder="Divisi" class="border p-2.5 rounded-xl"><input id="pkPJ" required placeholder="PJ" class="border p-2.5 rounded-xl"><input id="pkTarget" type="date" required class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${(appData.proker || []).map(p => `
+            <div class="rohis-card p-5 flex flex-col justify-between gap-3 border-t-4 border-t-emerald-500">
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <span class="badge bg-emerald-100 text-emerald-800">${p.Divisi || 'Umum'}</span>
+                  <span class="badge bg-sky-100 text-sky-800">${p.Status || 'BERJALAN'}</span>
+                </div>
+                <h4 class="font-extrabold text-base text-slate-800">${p.Nama_Program}</h4>
+                <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-user-tie mr-1 text-emerald-600"></i>PJ: ${p.PJ || '-'}</p>
+              </div>
+              <div class="pt-2 border-t text-[11px] text-slate-400 flex justify-between">
+                <span>Target Pelaksanaan</span>
+                <span class="font-bold text-slate-700">${p.Target_Tanggal || '-'}</span>
+              </div>
+            </div>
+          `).join('') || '<div class="rohis-card p-8 text-center text-slate-400 col-span-full text-sm">Belum ada program kerja.</div>'}
+        </div>
+      </div>`;
+    }
+    async function submitProker(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('addRecord', { sheetName: 'Proker', rowArray: ['PK' + Date.now(), document.getElementById('pkNama').value.trim(), document.getElementById('pkDivisi').value.trim(), document.getElementById('pkPJ').value.trim(), document.getElementById('pkTarget').value, 'BERJALAN', '-'] });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) refreshAllData();
+    }
+
+    // ==================== 5. DAFTAR PJ KEGIATAN ====================
+    function renderPJ(el) {
+      el.innerHTML = `<div class="space-y-4">
+        <div class="rohis-card p-4 bg-sky-50/70 border-sky-200 text-xs text-sky-900 font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-sky-600 text-sm"></i> Menampilkan daftar Penanggung Jawab (PJ) berdasarkan jadwal <strong>Kegiatan</strong>.
+        </div>
+        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama Kegiatan</th><th class="p-4">Tanggal & Waktu</th><th class="p-4">Tempat</th><th class="p-4">PJ Kegiatan</th></tr></thead><tbody class="divide-y">${(appData.jadwal || []).map(j => `<tr><td class="p-4 font-bold text-slate-800">${j.Kegiatan}</td><td class="p-4 text-xs">${j.Tanggal} • ${j.Waktu}</td><td class="p-4">${j.Tempat}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${j.Keterangan && j.Keterangan !== '-' ? j.Keterangan : 'Pengurus Piket'}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada jadwal kegiatan.</td></tr>'}</tbody></table></div>
+      </div>`;
+    }
+
+    // ==================== 6. JADWAL KEGIATAN ====================
+    function renderJadwal(el) {
+      el.innerHTML = `<div class="space-y-5">
+        ${canEditModule('JADWAL') ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Jadwal</h3><form onsubmit="submitJadwal(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="jdTanggal" type="date" required class="border p-2.5 rounded-xl"><input id="jdWaktu" required placeholder="Waktu" class="border p-2.5 rounded-xl"><input id="jdKegiatan" required placeholder="Kegiatan" class="border p-2.5 rounded-xl"><input id="jdTempat" required placeholder="Tempat" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${(appData.jadwal || []).map(j => `<div class="rohis-card p-5"><h4 class="font-bold">${j.Kegiatan}</h4><p class="text-xs text-slate-500 mt-1">${j.Tanggal} • ${j.Waktu} • ${j.Tempat}</p></div>`).join('') || '<div class="rohis-card p-8 text-center text-slate-400 md:col-span-2 text-sm">Belum ada jadwal kegiatan.</div>'}</div>
+      </div>`;
+    }
+    async function submitJadwal(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('addRecord', { sheetName: 'Jadwal', rowArray: ['JD' + Date.now(), document.getElementById('jdTanggal').value, document.getElementById('jdWaktu').value.trim(), document.getElementById('jdKegiatan').value.trim(), document.getElementById('jdTempat').value.trim(), '-'] });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) refreshAllData();
+    }
+
+    // ==================== 7. KOTAK ASPIRASI ====================
+    function renderAspirasi(el) {
+      const contohList = [
+        { kat: 'Kritik', text: 'Mohon informasi jadwal latihan diumumkan minimal H-1 agar anggota bisa bersiap.' },
+        { kat: 'Saran', text: 'Bagaimana jika setiap akhir bulan diadakan kajian santai bersama alumni ROHIS?' }
+      ];
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-card p-5">
+          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-paper-plane text-emerald-600 mr-1.5"></i> Kirim Aspirasi, Kritik & Saran</h3>
+          <div class="mb-3 flex flex-wrap gap-2">
+            <span class="text-[11px] font-semibold text-slate-400 self-center">Contoh cepat:</span>
+            ${contohList.map(c => `<button type="button" onclick="fillAspirasiContoh('${c.kat}', '${c.text.replace(/'/g, "\\'")}')" class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">+ Contoh ${c.kat}</button>`).join('')}
+          </div>
+          <form onsubmit="submitAspirasi(event)" class="space-y-3 text-sm">
+            <select id="aspKategori" class="border p-2.5 rounded-xl bg-white w-full sm:w-64">
+              <option value="Saran">Saran</option>
+              <option value="Kritik">Kritik</option>
+              <option value="Saran Kegiatan">Saran Kegiatan</option>
+              <option value="Masukan Pengurus">Masukan Pengurus</option>
+            </select>
+            <textarea id="aspIsi" required rows="3" placeholder="Tuliskan kritik, saran, atau aspirasi Anda..." class="w-full border p-3 rounded-xl"></textarea>
+            <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-xs">Kirim Aspirasi</button>
+          </form>
+        </div>
+        <div class="space-y-3">
+          ${(appData.aspirasi || []).map(a => `
+            <div class="rohis-card p-5">
+              <div class="flex justify-between items-center mb-2">
+                <span class="badge bg-amber-100 text-amber-800">${a.Kategori}</span>
+                <span class="text-xs text-slate-400">${a.Tanggal}</span>
+              </div>
+              <p class="text-sm text-slate-800">${a.Isi_Aspirasi}</p>
+              <p class="text-[11px] text-slate-400 mt-2">Pengirim: ${a.Pengirim}</p>
+            </div>
+          `).join('') || '<div class="rohis-card p-6 text-center text-slate-400 text-sm">Belum ada aspirasi masuk.</div>'}
+        </div>
+      </div>`;
+    }
+    function fillAspirasiContoh(kat, text) {
+      document.getElementById('aspKategori').value = kat;
+      document.getElementById('aspIsi').value = text;
+    }
+    async function submitAspirasi(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('addRecord', {
+        sheetName: 'Aspirasi',
+        rowArray: ['ASP' + Date.now(), new Date().toISOString().slice(0, 10), currentUser ? currentUser.Nama : 'Anonim', document.getElementById('aspKategori').value, document.getElementById('aspIsi').value.trim(), '-']
+      });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) refreshAllData();
+    }
+
+    // ==================== 8. KEUANGAN ====================
+    function renderKeuangan(el) {
+      const canAdd = canEditModule('KEUANGAN');
+      const masuk = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'MASUK').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
+      const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
+      const saldo = masuk - keluar;
+
+      el.innerHTML = `<div class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rohis-card p-5 border-l-4 border-l-emerald-500"><p class="text-xs font-semibold text-slate-400">Total Pemasukan</p><p class="text-xl font-extrabold text-emerald-700 mt-1">${formatRupiah(masuk)}</p></div>
+          <div class="rohis-card p-5 border-l-4 border-l-rose-500"><p class="text-xs font-semibold text-slate-400">Total Pengeluaran</p><p class="text-xl font-extrabold text-rose-600 mt-1">${formatRupiah(keluar)}</p></div>
+          <div class="rohis-dark-card p-5"><p class="text-xs text-emerald-100">Saldo Akhir</p><p class="text-xl font-extrabold text-white mt-1">${formatRupiah(saldo)}</p></div>
+        </div>
+        ${canAdd ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Catat Transaksi Keuangan</h3><form onsubmit="submitKeuangan(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="keuTgl" type="date" required class="border p-2.5 rounded-xl"><select id="keuJenis" class="border p-2.5 rounded-xl bg-white"><option value="MASUK">MASUK</option><option value="KELUAR">KELUAR</option></select><input id="keuNominal" type="number" required placeholder="Nominal (Rp)" class="border p-2.5 rounded-xl"><input id="keuKet" required placeholder="Keterangan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
+        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Tanggal</th><th class="p-4">Jenis</th><th class="p-4">Keterangan</th><th class="p-4">Nominal</th></tr></thead><tbody class="divide-y">${(appData.keuangan || []).map(k => `<tr><td class="p-4">${k.Tanggal}</td><td class="p-4"><span class="badge ${String(k.Jenis).toUpperCase() === 'MASUK' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${k.Jenis}</span></td><td class="p-4">${k.Keterangan}</td><td class="p-4 font-bold">${formatRupiah(k.Nominal)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada data keuangan.</td></tr>'}</tbody></table></div>
+      </div>`;
+    }
+    async function submitKeuangan(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('addRecord', { sheetName: 'Keuangan', rowArray: ['KEU' + Date.now(), document.getElementById('keuTgl').value, document.getElementById('keuJenis').value, 'Kas ROHIS', Number(document.getElementById('keuNominal').value), document.getElementById('keuKet').value.trim(), '-'] });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) refreshAllData();
+    }
+
+    // ==================== 9. TUNGGAKAN KAS (PENGURUS) ====================
+    function renderKas(el) {
+      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Bulan</th><th class="p-4">Nominal</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.kas || []).map(k => `<tr><td class="p-4 font-bold text-slate-800">${k.Nama}</td><td class="p-4">${k.Kelas}</td><td class="p-4">${k.Bulan}</td><td class="p-4 font-bold">${formatRupiah(k.Nominal)}</td><td class="p-4"><span class="badge ${String(k.Status).toUpperCase() === 'LUNAS' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${k.Status}</span></td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada data tunggakan kas.</td></tr>'}</tbody></table></div>`;
+    }
+
+    // ==================== 10. ABSEN CODE ====================
+    function renderAbsen(el) {
+      el.innerHTML = `<div class="max-w-lg mx-auto rohis-card p-6 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-qrcode"></i></div>
+        <h3 class="font-bold text-lg text-slate-800">Input Kode Absensi</h3>
+        <p class="text-xs text-slate-400 mb-5">Masukkan kode absen yang diberikan pengurus.</p>
+        <form onsubmit="handleSubmitAbsen(event)" class="space-y-3">
+          <input id="inputKodeAbsen" required placeholder="Contoh: ROHIS2026" class="w-full text-center font-bold uppercase tracking-widest border border-slate-200 p-3 rounded-xl text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm">Kirim Kehadiran</button>
+        </form>
+      </div>`;
+    }
+    async function handleSubmitAbsen(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('submitAbsenCode', { kode: document.getElementById('inputKodeAbsen').value.trim().toUpperCase(), user: currentUser });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        e.target.reset();
+        refreshAllData(true);
+      }
+    }
+
+    // ==================== 11. BUAT KODE ABSEN (PENGURUS) ====================
+    function renderBuatKode(el) {
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-card p-5">
+          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-key text-emerald-600 mr-1"></i> Buat Kode Absen Baru</h3>
+          <form onsubmit="submitKodeAbsen(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
+            <input id="kbKode" required placeholder="KODE (cth: JUMAT1)" class="border p-2.5 rounded-xl uppercase font-bold">
+            <input id="kbTanggal" type="date" required class="border p-2.5 rounded-xl">
+            <input id="kbKegiatan" required placeholder="Nama Kegiatan" class="border p-2.5 rounded-xl">
+            <button type="submit" class="btn-primary rounded-xl px-4 py-2.5">Buat Kode</button>
+          </form>
+        </div>
+        <div class="rohis-card overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase">
+              <tr><th class="p-4">Kode</th><th class="p-4">Tanggal</th><th class="p-4">Kegiatan</th><th class="p-4">Status</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${(appData.absenKode || []).map(c => `<tr><td class="p-4 font-extrabold text-emerald-800 tracking-wider">${c.Kode}</td><td class="p-4">${c.Tanggal}</td><td class="p-4">${c.Kegiatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${c.Status}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada kode absen dibuat.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+    async function submitKodeAbsen(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('addRecord', {
+        sheetName: 'Absensi_Kode',
+        rowArray: [document.getElementById('kbKode').value.trim().toUpperCase(), document.getElementById('kbTanggal').value, document.getElementById('kbKegiatan').value.trim(), currentUser ? currentUser.Nama : 'Pengurus', 'AKTIF']
+      });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) refreshAllData();
+    }
+
+    // ==================== 12. DAFTAR ANGGOTA & STATUS AKTIF ====================
+    function getMemberStatusMap() {
+      try {
+        if (appData.settings && appData.settings.member_status_map) {
+          return JSON.parse(appData.settings.member_status_map);
+        }
+      } catch (e) {}
+      return {};
+    }
+    async function toggleMemberStatus(userId) {
+      const map = { ...getMemberStatusMap() };
+      const current = map[String(userId)] || 'AKTIF';
+      map[String(userId)] = current === 'AKTIF' ? 'TIDAK AKTIF' : 'AKTIF';
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'member_status_map', value: JSON.stringify(map) });
+      showLoader(false);
+      showToast(res.success ? `Status anggota diubah menjadi ${map[String(userId)]}` : res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.member_status_map = JSON.stringify(map);
+        renderDaftarAnggota(document.getElementById('mainContent'));
+      }
+    }
+    function renderDaftarAnggota(el) {
+      const canEdit = isPengurus();
+      const statusMap = getMemberStatusMap();
+      const anggotaList = (appData.users || []).filter(u => {
+        const r = String(u.Role || '').toUpperCase();
+        const j = String(u.Jabatan || '').toUpperCase();
+        return !(r.includes('ADMIN') || r.includes('PEMBINA') || r.includes('MENTOR') ||
+                 j.includes('ADMIN') || j.includes('PEMBINA') || j.includes('MENTOR'));
+      });
+      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Divisi</th><th class="p-4">Jabatan</th><th class="p-4">Status</th>${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}</tr></thead><tbody class="divide-y">${anggotaList.map(u => {
+        const st = statusMap[String(u.ID)] || 'AKTIF';
+        return `<tr><td class="p-4 font-bold text-slate-800">${u.Nama}</td><td class="p-4">${u.Kelas}</td><td class="p-4">${u.Divisi}</td><td class="p-4">${u.Jabatan}</td><td class="p-4">${canEdit ? `<button onclick="toggleMemberStatus('${u.ID}')" class="badge ${st === 'AKTIF' ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} cursor-pointer transition">${st}</button>` : `<span class="badge ${st === 'AKTIF' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${st}</span>`}</td>${canEdit ? `<td class="p-4 text-center"><button onclick="openEditUserModal('${u.ID}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Edit</button></td>` : ''}</tr>`;
+      }).join('') || `<tr><td colspan="${canEdit ? 6 : 5}" class="p-6 text-center text-slate-400">Belum ada data anggota.</td></tr>`}</tbody></table></div>`;
+    }
+
     // ==================== 13. BIKIN LAPORAN & SURAT OTOMATIS (2 KOLOM + LIVE PREVIEW) ====================
-    let editingLaporanId = null;
     let laporanActiveTab = 'otomatis'; // 'otomatis' | 'riwayat' | 'surat'
     let driveSuratFiles = [];
     let driveSuratLoaded = false;
@@ -933,7 +1454,6 @@
       el.innerHTML = `<div class="space-y-4">
         ${tabsHtml}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- KOLOM KIRI: FORM SURAT -->
           <div class="lg:col-span-5 bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200">
             <div class="bg-sky-600 text-white px-5 py-3 font-extrabold text-sm flex items-center gap-2">
               <i class="fa-solid fa-file-pen"></i> Form Surat
@@ -993,7 +1513,6 @@
             </form>
           </div>
 
-          <!-- KOLOM KANAN: PREVIEW SURAT -->
           <div class="lg:col-span-7 bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200">
             <div class="bg-emerald-600 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
               <span class="font-extrabold text-sm flex items-center gap-2"><i class="fa-solid fa-eye"></i> Preview Surat</span>
@@ -1021,455 +1540,10 @@
         </div>
       </div>`;
     }
-    async function submitProker(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Proker', rowArray: ['PK' + Date.now(), document.getElementById('pkNama').value.trim(), document.getElementById('pkDivisi').value.trim(), document.getElementById('pkPJ').value.trim(), document.getElementById('pkTarget').value, 'BERJALAN', '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
-
-    // ==================== 5. DAFTAR PJ KEGIATAN ====================
-    function renderPJ(el) {
-      el.innerHTML = `<div class="space-y-4">
-        <div class="rohis-card p-4 bg-sky-50/70 border-sky-200 text-xs text-sky-900 font-semibold flex items-center gap-2">
-          <i class="fa-solid fa-circle-info text-sky-600 text-sm"></i> Menampilkan daftar Penanggung Jawab (PJ) berdasarkan jadwal <strong>Kegiatan</strong>.
-        </div>
-        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama Kegiatan</th><th class="p-4">Tanggal & Waktu</th><th class="p-4">Tempat</th><th class="p-4">PJ Kegiatan</th></tr></thead><tbody class="divide-y">${(appData.jadwal || []).map(j => `<tr><td class="p-4 font-bold text-slate-800">${j.Kegiatan}</td><td class="p-4 text-xs">${j.Tanggal} • ${j.Waktu}</td><td class="p-4">${j.Tempat}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${j.Keterangan && j.Keterangan !== '-' ? j.Keterangan : 'Pengurus Piket'}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada jadwal kegiatan.</td></tr>'}</tbody></table></div>
-      </div>`;
-    }
-
-    // ==================== 6. JADWAL KEGIATAN ====================
-    function renderJadwal(el) {
-      el.innerHTML = `<div class="space-y-5">
-        ${canEditModule('JADWAL') ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Jadwal</h3><form onsubmit="submitJadwal(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="jdTanggal" type="date" required class="border p-2.5 rounded-xl"><input id="jdWaktu" required placeholder="Waktu" class="border p-2.5 rounded-xl"><input id="jdKegiatan" required placeholder="Kegiatan" class="border p-2.5 rounded-xl"><input id="jdTempat" required placeholder="Tempat" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${(appData.jadwal || []).map(j => `<div class="rohis-card p-5"><h4 class="font-bold">${j.Kegiatan}</h4><p class="text-xs text-slate-500 mt-1">${j.Tanggal} • ${j.Waktu} • ${j.Tempat}</p></div>`).join('')}</div>
-      </div>`;
-    }
-    async function submitJadwal(e) { e.preventDefault(); showLoader(true); const res = await callAPI('addRecord', { sheetName: 'Jadwal', rowArray: ['JD' + Date.now(), document.getElementById('jdTanggal').value, document.getElementById('jdWaktu').value.trim(), document.getElementById('jdKegiatan').value.trim(), document.getElementById('jdTempat').value.trim(), '-'] }); showLoader(false); showToast(res.message, res.success ? 'success' : 'error'); if (res.success) refreshAllData(); }
-
-    // ==================== 7. KOTAK ASPIRASI ====================
-    function renderAspirasi(el) {
-      const contohList = [
-        { kat: 'Kritik', text: 'Mohon informasi jadwal latihan diumumkan minimal H-1 agar anggota bisa bersiap.' },
-        { kat: 'Saran', text: 'Bagaimana jika setiap akhir bulan diadakan kajian santai bersama alumni ROHIS?' }
-      ];
-      el.innerHTML = `<div class="space-y-5">
-        <div class="rohis-card p-5">
-          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-paper-plane text-emerald-600 mr-1.5"></i> Kirim Aspirasi, Kritik & Saran</h3>
-          <div class="mb-3 flex flex-wrap gap-2">
-            <span class="text-[11px] font-semibold text-slate-400 self-center">Contoh cepat:</span>
-            ${contohList.map(c => `<button type="button" onclick="fillAspirasiContoh('${c.kat}', '${c.text.replace(/'/g, "\\'")}')" class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">+ Contoh ${c.kat}</button>`).join('')}
-          </div>
-          <form onsubmit="submitAspirasi(event)" class="space-y-3 text-sm">
-            <select id="aspKategori" class="border p-2.5 rounded-xl bg-white w-full sm:w-64">
-              <option value="Saran">Saran</option>
-              <option value="Kritik">Kritik</option>
-              <option value="Saran Kegiatan">Saran Kegiatan</option>
-              <option value="Masukan Pengurus">Masukan Pengurus</option>
-            </select>
-            <textarea id="aspIsi" required rows="3" placeholder="Tuliskan kritik, saran, atau aspirasi Anda..." class="w-full border p-3 rounded-xl"></textarea>
-            <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-xs">Kirim Aspirasi</button>
-          </form>
-        </div>
-        <div class="space-y-3">
-          ${(appData.aspirasi || []).map(a => `
-            <div class="rohis-card p-5">
-              <div class="flex justify-between items-center mb-2">
-                <span class="badge bg-amber-100 text-amber-800">${a.Kategori}</span>
-                <span class="text-xs text-slate-400">${a.Tanggal}</span>
-              </div>
-              <p class="text-sm text-slate-800">${a.Isi_Aspirasi}</p>
-              <p class="text-[11px] text-slate-400 mt-2">Pengirim: ${a.Pengirim}</p>
-            </div>
-          `).join('') || '<div class="rohis-card p-6 text-center text-slate-400 text-sm">Belum ada aspirasi masuk.</div>'}
-        </div>
-      </div>`;
-    }
-    function fillAspirasiContoh(kat, text) {
-      document.getElementById('aspKategori').value = kat;
-      document.getElementById('aspIsi').value = text;
-    }
-    async function submitAspirasi(e) {
-      e.preventDefault();
-      showLoader(true);
-      const res = await callAPI('addRecord', {
-        sheetName: 'Aspirasi',
-        rowArray: ['ASP' + Date.now(), new Date().toISOString().slice(0, 10), currentUser ? currentUser.Nama : 'Anonim', document.getElementById('aspKategori').value, document.getElementById('aspIsi').value.trim(), '-']
-      });
-      showLoader(false);
-      showToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) refreshAllData();
-    }
-
-    // ==================== 8. KEUANGAN ====================
-    function renderKeuangan(el) {
-      const canAdd = canEditModule('KEUANGAN');
-      const masuk = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'MASUK').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
-      const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
-      const saldo = masuk - keluar;
-
-      el.innerHTML = `<div class="space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rohis-card p-5 border-l-4 border-l-emerald-500"><p class="text-xs font-semibold text-slate-400">Total Pemasukan</p><p class="text-xl font-extrabold text-emerald-700 mt-1">${formatRupiah(masuk)}</p></div>
-          <div class="rohis-card p-5 border-l-4 border-l-rose-500"><p class="text-xs font-semibold text-slate-400">Total Pengeluaran</p><p class="text-xl font-extrabold text-rose-600 mt-1">${formatRupiah(keluar)}</p></div>
-          <div class="rohis-dark-card p-5"><p class="text-xs text-emerald-100">Saldo Akhir</p><p class="text-xl font-extrabold text-white mt-1">${formatRupiah(saldo)}</p></div>
-        </div>
-        ${canAdd ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Catat Transaksi Keuangan</h3><form onsubmit="submitKeuangan(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="keuTgl" type="date" required class="border p-2.5 rounded-xl"><select id="keuJenis" class="border p-2.5 rounded-xl bg-white"><option value="MASUK">MASUK</option><option value="KELUAR">KELUAR</option></select><input id="keuNominal" type="number" required placeholder="Nominal (Rp)" class="border p-2.5 rounded-xl"><input id="keuKet" required placeholder="Keterangan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
-        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Tanggal</th><th class="p-4">Jenis</th><th class="p-4">Keterangan</th><th class="p-4">Nominal</th></tr></thead><tbody class="divide-y">${(appData.keuangan || []).map(k => `<tr><td class="p-4">${k.Tanggal}</td><td class="p-4"><span class="badge ${String(k.Jenis).toUpperCase() === 'MASUK' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${k.Jenis}</span></td><td class="p-4">${k.Keterangan}</td><td class="p-4 font-bold">${formatRupiah(k.Nominal)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada data keuangan.</td></tr>'}</tbody></table></div>
-      </div>`;
-    }
-    async function submitKeuangan(e) {
-      e.preventDefault();
-      showLoader(true);
-      const res = await callAPI('addRecord', { sheetName: 'Keuangan', rowArray: ['KEU' + Date.now(), document.getElementById('keuTgl').value, document.getElementById('keuJenis').value, 'Kas ROHIS', Number(document.getElementById('keuNominal').value), document.getElementById('keuKet').value.trim(), '-'] });
-      showLoader(false);
-      showToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) refreshAllData();
-    }
-
-    // ==================== 9. TUNGGAKAN KAS (PENGURUS) ====================
-    function renderKas(el) {
-      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Bulan</th><th class="p-4">Nominal</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.kas || []).map(k => `<tr><td class="p-4 font-bold text-slate-800">${k.Nama}</td><td class="p-4">${k.Kelas}</td><td class="p-4">${k.Bulan}</td><td class="p-4 font-bold">${formatRupiah(k.Nominal)}</td><td class="p-4"><span class="badge ${String(k.Status).toUpperCase() === 'LUNAS' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${k.Status}</span></td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada data tunggakan kas.</td></tr>'}</tbody></table></div>`;
-    }
-
-    // ==================== 10. ABSEN CODE ====================
-    function renderAbsen(el) {
-      el.innerHTML = `<div class="max-w-lg mx-auto rohis-card p-6 text-center">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-qrcode"></i></div>
-        <h3 class="font-bold text-lg text-slate-800">Input Kode Absensi</h3>
-        <p class="text-xs text-slate-400 mb-5">Masukkan kode absen yang diberikan pengurus.</p>
-        <form onsubmit="handleSubmitAbsen(event)" class="space-y-3">
-          <input id="inputKodeAbsen" required placeholder="Contoh: ROHIS2026" class="w-full text-center font-bold uppercase tracking-widest border border-slate-200 p-3 rounded-xl text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm">Kirim Kehadiran</button>
-        </form>
-      </div>`;
-    }
-    async function handleSubmitAbsen(e) {
-      e.preventDefault();
-      showLoader(true);
-      const res = await callAPI('submitAbsenCode', { kode: document.getElementById('inputKodeAbsen').value.trim().toUpperCase(), user: currentUser });
-      showLoader(false);
-      showToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) {
-        e.target.reset();
-        refreshAllData(true);
-      }
-    }
-
-    // ==================== 11. BUAT KODE ABSEN (PENGURUS) ====================
-    function renderBuatKode(el) {
-      el.innerHTML = `<div class="space-y-5">
-        <div class="rohis-card p-5">
-          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-key text-emerald-600 mr-1"></i> Buat Kode Absen Baru</h3>
-          <form onsubmit="submitKodeAbsen(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
-            <input id="kbKode" required placeholder="KODE (cth: JUMAT1)" class="border p-2.5 rounded-xl uppercase font-bold">
-            <input id="kbTanggal" type="date" required class="border p-2.5 rounded-xl">
-            <input id="kbKegiatan" required placeholder="Nama Kegiatan" class="border p-2.5 rounded-xl">
-            <button type="submit" class="btn-primary rounded-xl px-4 py-2.5">Buat Kode</button>
-          </form>
-        </div>
-        <div class="rohis-card overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-xs uppercase">
-              <tr><th class="p-4">Kode</th><th class="p-4">Tanggal</th><th class="p-4">Kegiatan</th><th class="p-4">Status</th></tr>
-            </thead>
-            <tbody class="divide-y">
-              ${(appData.absenKode || []).map(c => `<tr><td class="p-4 font-extrabold text-emerald-800 tracking-wider">${c.Kode}</td><td class="p-4">${c.Tanggal}</td><td class="p-4">${c.Kegiatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${c.Status}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada kode absen dibuat.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>`;
-    }
-    async function submitKodeAbsen(e) {
-      e.preventDefault();
-      showLoader(true);
-      const res = await callAPI('addRecord', {
-        sheetName: 'Absensi_Kode',
-        rowArray: [document.getElementById('kbKode').value.trim().toUpperCase(), document.getElementById('kbTanggal').value, document.getElementById('kbKegiatan').value.trim(), currentUser ? currentUser.Nama : 'Pengurus', 'AKTIF']
-      });
-      showLoader(false);
-      showToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) refreshAllData();
-    }
-
-    // ==================== 12. DAFTAR ANGGOTA & STATUS AKTIF ====================
-    function getMemberStatusMap() {
-      try {
-        if (appData.settings && appData.settings.member_status_map) {
-          return JSON.parse(appData.settings.member_status_map);
-        }
-      } catch (e) {}
-      return {};
-    }
-    async function toggleMemberStatus(userId) {
-      const map = { ...getMemberStatusMap() };
-      const current = map[String(userId)] || 'AKTIF';
-      map[String(userId)] = current === 'AKTIF' ? 'TIDAK AKTIF' : 'AKTIF';
-      showLoader(true);
-      const res = await callAPI('saveAppSetting', { key: 'member_status_map', value: JSON.stringify(map) });
-      showLoader(false);
-      showToast(res.success ? `Status anggota diubah menjadi ${map[String(userId)]}` : res.message, res.success ? 'success' : 'error');
-      if (res.success) {
-        if (!appData.settings) appData.settings = {};
-        appData.settings.member_status_map = JSON.stringify(map);
-        renderDaftarAnggota(document.getElementById('mainContent'));
-      }
-    }
-    function renderDaftarAnggota(el) {
-      const canEdit = isPengurus();
-      const statusMap = getMemberStatusMap();
-      const anggotaList = (appData.users || []).filter(u => {
-        const r = String(u.Role || '').toUpperCase();
-        const j = String(u.Jabatan || '').toUpperCase();
-        return !(r.includes('ADMIN') || r.includes('PEMBINA') || r.includes('MENTOR') ||
-                 j.includes('ADMIN') || j.includes('PEMBINA') || j.includes('MENTOR'));
-      });
-      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Divisi</th><th class="p-4">Jabatan</th><th class="p-4">Status</th>${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}</tr></thead><tbody class="divide-y">${anggotaList.map(u => {
-        const st = statusMap[String(u.ID)] || 'AKTIF';
-        return `<tr><td class="p-4 font-bold text-slate-800">${u.Nama}</td><td class="p-4">${u.Kelas}</td><td class="p-4">${u.Divisi}</td><td class="p-4">${u.Jabatan}</td><td class="p-4">${canEdit ? `<button onclick="toggleMemberStatus('${u.ID}')" class="badge ${st === 'AKTIF' ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} cursor-pointer transition">${st}</button>` : `<span class="badge ${st === 'AKTIF' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${st}</span>`}</td>${canEdit ? `<td class="p-4 text-center"><button onclick="openEditUserModal('${u.ID}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Edit</button></td>` : ''}</tr>`;
-      }).join('') || `<tr><td colspan="${canEdit ? 6 : 5}" class="p-6 text-center text-slate-400">Belum ada data anggota.</td></tr>`}</tbody></table></div>`;
-    }
-
-    // ==================== 13. BIKIN LAPORAN & SUB-MENU INPUT SURAT ====================
-    let editingLaporanId = null;
-    let laporanActiveTab = 'laporan'; // 'laporan' | 'surat'
-    let driveSuratFiles = [];
-    let driveSuratLoaded = false;
-    const SURAT_DRIVE_URL = 'https://drive.google.com/drive/folders/16IRsjwJyecLZ_5jMALRWf85hyH6AqEIe?usp=drive_link';
-
-    function switchLaporanTab(tab) {
-      laporanActiveTab = tab;
-      renderLaporan(document.getElementById('mainContent'));
-      if (tab === 'surat' && !driveSuratLoaded) {
-        loadDriveSuratFiles();
-      }
-    }
-
-    async function loadDriveSuratFiles(force = false) {
-      if (force) showLoader(true);
-      try {
-        const res = await callAPI('getSuratFilesFromDrive');
-        if (force) showLoader(false);
-        if (res && res.success) {
-          driveSuratFiles = res.files || [];
-          driveSuratLoaded = true;
-          if (laporanActiveTab === 'surat' && currentPage === 'laporan') {
-            renderLaporan(document.getElementById('mainContent'));
-          }
-        } else if (force) {
-          showToast(res.message || 'Gagal memuat file surat dari Drive.', 'error');
-        }
-      } catch (err) {
-        if (force) showLoader(false);
-        if (force) showToast('Gagal terhubung ke Google Drive: ' + err.message, 'error');
-      }
-    }
-
-    async function submitUploadSuratDrive(e) {
-      e.preventDefault();
-      const fileInput = document.getElementById('suratDriveFile');
-      const file = fileInput.files[0];
-      if (!file) return showToast('Pilih file Word (.doc / .docx) terlebih dahulu!', 'error');
-      const namaSurat = document.getElementById('suratDriveNama').value.trim();
-
-      const reader = new FileReader();
-      reader.onload = async function (ev) {
-        const base64Data = ev.target.result.split(',')[1];
-        showLoader(true);
-        try {
-          const res = await callAPI('uploadSuratToDrive', {
-            namaSurat: namaSurat || file.name,
-            originalName: file.name,
-            mimeType: file.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            fileData: base64Data
-          });
-          showLoader(false);
-          showToast(res.message, res.success ? 'success' : 'error');
-          if (res.success) {
-            e.target.reset();
-            await loadDriveSuratFiles(true);
-          }
-        } catch (err) {
-          showLoader(false);
-          showToast('Gagal upload: ' + err.message, 'error');
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function getLaporanList() {
-      try { if (appData.settings && appData.settings.custom_laporan) { const p = JSON.parse(appData.settings.custom_laporan); if (Array.isArray(p)) return p; } } catch (e) {}
-      return [];
-    }
-    function fillLaporanContoh(jenis) {
-      document.getElementById('lapJenis').value = jenis;
-      if (jenis === 'Laporan Absen') {
-        document.getElementById('lapJudul').value = 'Laporan Absen Kajian Jumat';
-        document.getElementById('lapIsi').value = 'Hari/Tanggal: Jumat, ...\nKegiatan: Kajian Rutin Mingguan\nTotal Hadir: ... siswa\nIzin/Sakit: ... siswa\nCatatan: Kegiatan berjalan lancar.';
-      } else if (jenis === 'Laporan Bulanan') {
-        document.getElementById('lapJudul').value = 'Laporan Bulanan ROHIS - Bulan ...';
-        document.getElementById('lapIsi').value = '1. Ringkasan Kegiatan:\n- ...\n2. Realisasi Proker:\n- ...\n3. Evaluasi & Kendala:\n- ...';
-      } else if (jenis === 'Contoh Surat') {
-        document.getElementById('lapJudul').value = 'Surat Undangan Kegiatan';
-        document.getElementById('lapIsi').value = 'Nomor: .../ROHIS/SMAN1JGL/2027\nPerihal: Undangan Kegiatan ...\n\nAssalamu’alaikum Warahmatullahi Wabarakatuh,\n\nDengan hormat, kami mengundang Bapak/Ibu/Saudara/i pada:\nHari/Tanggal: ...\nWaktu: ...\nTempat: ...\n\nWassalamu’alaikum Warahmatullahi Wabarakatuh.';
-      } else {
-        document.getElementById('lapJudul').value = 'Berita Acara Kegiatan ...';
-        document.getElementById('lapIsi').value = 'Pada hari ini ..., telah dilaksanakan kegiatan ... bertempat di ... yang diikuti oleh ... peserta.';
-      }
-    }
-    function printLaporanPDF(id) {
-      const item = getLaporanList().find(x => String(x.id) === String(id));
-      if (!item) return;
-      const win = window.open('', '_blank');
-      win.document.write(`<html><head><title>${item.judul}</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#111;line-height:1.6}h1{font-size:20px}p.meta{font-size:12px;color:#555;border-bottom:2px solid #047857;padding-bottom:10px}pre{white-space:pre-wrap;font-family:Arial,sans-serif;font-size:14px}img{max-width:100%;max-height:360px;margin-top:20px}</style></head><body><h1>${item.judul}</h1><p class="meta">Jenis: ${item.jenis} | Tanggal: ${item.tanggal} | Pembuat: ${item.pembuat || '-'} ${item.nilaiKehadiran ? '| Nilai Kehadiran: ' + item.nilaiKehadiran : ''}</p><pre>${item.isi}</pre>${item.foto ? `<img src="${item.foto}">` : ''}</body></html>`);
-      win.document.close(); win.focus(); setTimeout(() => win.print(), 300);
-    }
-    function downloadLaporanWord(id) {
-      const item = getLaporanList().find(x => String(x.id) === String(id));
-      if (!item) return;
-      const html = `<html><head><meta charset='utf-8'></head><body style="font-family:Arial,sans-serif"><h2>${item.judul}</h2><p><b>Jenis:</b> ${item.jenis} | <b>Tanggal:</b> ${item.tanggal} ${item.nilaiKehadiran ? '| <b>Nilai Kehadiran:</b> ' + item.nilaiKehadiran : ''}</p><hr><p style="white-space:pre-line">${item.isi}</p></body></html>`;
-      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `${item.judul.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    }
-    function renderLaporan(el) {
-      const tabsHtml = `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="flex bg-white p-1.5 rounded-2xl border border-emerald-100 shadow-sm gap-1">
-            <button type="button" onclick="switchLaporanTab('laporan')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${laporanActiveTab === 'laporan' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 hover:bg-emerald-50'}">
-              <i class="fa-solid fa-file-pen mr-1.5"></i> Buat Laporan & Surat
-            </button>
-            <button type="button" onclick="switchLaporanTab('surat')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${laporanActiveTab === 'surat' ? 'bg-sky-600 text-white shadow' : 'text-slate-600 hover:bg-sky-50'}">
-              <i class="fa-solid fa-file-word mr-1.5"></i> Input & Template Surat (Drive)
-            </button>
-          </div>
-          <a href="${SURAT_DRIVE_URL}" target="_blank" class="px-4 py-2 rounded-xl bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-            <i class="fa-brands fa-google-drive"></i> Buka Folder Drive Surat
-          </a>
-        </div>`;
-
-      if (laporanActiveTab === 'surat') {
-        el.innerHTML = `<div class="space-y-5">
-          ${tabsHtml}
-          <div class="rohis-card p-6 border-t-4 border-t-sky-500">
-            <h3 class="font-extrabold text-base text-slate-800 mb-1"><i class="fa-solid fa-cloud-arrow-up text-sky-600 mr-1.5"></i> Input File Contoh Surat (Word)</h3>
-            <p class="text-xs text-slate-500 mb-4">File Word (.doc / .docx) yang Anda upload akan langsung tersimpan ke folder Google Drive ROHIS dan bisa dibuka, diedit, atau diunduh oleh pengurus.</p>
-            <form onsubmit="submitUploadSuratDrive(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm items-end">
-              <div class="sm:col-span-5">
-                <label class="block text-xs font-bold text-slate-600 mb-1">Nama File / Judul Surat</label>
-                <input id="suratDriveNama" required placeholder="Contoh: Template Surat Undangan.docx" class="w-full border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
-              </div>
-              <div class="sm:col-span-5">
-                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih File Word (.doc / .docx)</label>
-                <input id="suratDriveFile" type="file" required accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="w-full border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs">
-              </div>
-              <div class="sm:col-span-2">
-                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
-                  <i class="fa-solid fa-upload mr-1"></i> Upload
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="rohis-card p-6">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-folder-open text-amber-500 mr-1.5"></i> Daftar Contoh Surat di Google Drive</h3>
-              <button type="button" onclick="loadDriveSuratFiles(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                <i class="fa-solid fa-rotate mr-1"></i> Muat Ulang
-              </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${driveSuratFiles.map(f => `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-300 transition flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl flex-shrink-0">
-                      <i class="fa-solid fa-file-word"></i>
-                    </div>
-                    <div class="min-w-0">
-                      <p class="font-bold text-sm text-slate-800 truncate">${f.name}</p>
-                      <p class="text-[11px] text-slate-400">Diperbarui: ${f.date || '-'}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <a href="${f.url}" target="_blank" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold" title="Buka & Edit di Drive / Google Docs">
-                      <i class="fa-solid fa-pen-to-square mr-1"></i> Edit/Cetak
-                    </a>
-                    <a href="${f.downloadUrl}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-bold" title="Unduh File Word">
-                      <i class="fa-solid fa-download"></i>
-                    </a>
-                  </div>
-                </div>
-              `).join('') || `<div class="md:col-span-2 text-center py-8 text-slate-400 text-xs">${driveSuratLoaded ? 'Belum ada file surat di folder Google Drive tersebut.' : 'Klik tombol "Muat Ulang" untuk menampilkan daftar file surat dari Google Drive.'}</div>`}
-            </div>
-          </div>
-        </div>`;
-        return;
-      }
-
-      const list = getLaporanList();
-      el.innerHTML = `<div class="space-y-5">
-        ${tabsHtml}
-        <div class="rohis-card p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-file-pen text-emerald-600 mr-1.5"></i> ${editingLaporanId ? 'Edit Laporan' : 'Buat Laporan / Surat Baru'}</h3>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="fillLaporanContoh('Laporan Absen')" class="text-[11px] font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Contoh Absen</button>
-              <button type="button" onclick="fillLaporanContoh('Laporan Bulanan')" class="text-[11px] font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Contoh Bulanan</button>
-              <button type="button" onclick="fillLaporanContoh('Berita Acara')" class="text-[11px] font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Contoh Berita Acara</button>
-              <button type="button" onclick="fillLaporanContoh('Contoh Surat')" class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Contoh Surat</button>
-            </div>
-          </div>
-          <form onsubmit="submitLaporan(event)" class="space-y-3 text-sm">
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <select id="lapJenis" class="border p-2.5 rounded-xl bg-white"><option value="Laporan Absen">Laporan Absen</option><option value="Laporan Bulanan">Laporan Bulanan</option><option value="Berita Acara">Berita Acara</option><option value="Contoh Surat">Surat / Template</option></select>
-              <input id="lapTanggal" type="date" required value="${new Date().toISOString().slice(0, 10)}" class="border p-2.5 rounded-xl">
-              <input id="lapJudul" required placeholder="Judul Laporan / Surat" class="border p-2.5 rounded-xl">
-              <input id="lapNilaiKehadiran" placeholder="Nilai Kehadiran (cth: 95%)" class="border p-2.5 rounded-xl">
-            </div>
-            <textarea id="lapIsi" required rows="5" placeholder="Tulis isi laporan/surat..." class="w-full border p-3 rounded-xl"></textarea>
-            <input id="lapFoto" type="file" accept="image/*" class="text-xs">
-            <div class="flex gap-2">
-              <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-xs">Simpan</button>
-              ${editingLaporanId ? `<button type="button" onclick="editingLaporanId=null;renderLaporan(document.getElementById('mainContent'))" class="bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-bold">Batal</button>` : ''}
-            </div>
-          </form>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${list.map(item => `<div class="rohis-card p-5 flex flex-col justify-between gap-3"><div><div class="flex justify-between mb-2"><span class="badge bg-emerald-100 text-emerald-800">${item.jenis}</span><span class="text-[11px] text-slate-400">${item.tanggal}</span></div><h4 class="font-extrabold">${item.judul}</h4>${item.nilaiKehadiran ? `<p class="text-[11px] font-bold text-emerald-700 mt-1">Nilai Kehadiran: ${item.nilaiKehadiran}</p>` : ''}<p class="text-xs text-slate-600 whitespace-pre-line mt-2">${item.isi}</p>${item.foto ? `<img src="${item.foto}" class="mt-3 rounded-xl w-full max-h-48 object-cover">` : ''}</div><div class="flex justify-between items-center pt-2 border-t text-[11px]"><span class="text-slate-400">Oleh: ${item.pembuat || '-'}</span><div class="flex gap-1.5"><button onclick="printLaporanPDF('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">PDF</button><button onclick="downloadLaporanWord('${item.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">Word</button><button onclick="startEditLaporan('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">Edit</button></div></div></div>`).join('') || '<div class="rohis-card p-8 text-center text-slate-400 md:col-span-2 text-sm">Belum ada laporan tersimpan.</div>'}
-        </div>
-      </div>`;
-    }
-    function startEditLaporan(id) {
-      const item = getLaporanList().find(x => String(x.id) === String(id));
-      if (!item) return;
-      editingLaporanId = id;
-      renderLaporan(document.getElementById('mainContent'));
-      document.getElementById('lapJenis').value = item.jenis;
-      document.getElementById('lapTanggal').value = item.tanggal;
-      document.getElementById('lapJudul').value = item.judul;
-      document.getElementById('lapNilaiKehadiran').value = item.nilaiKehadiran || '';
-      document.getElementById('lapIsi').value = item.isi;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    async function submitLaporan(e) {
-      e.preventDefault();
-      const file = document.getElementById('lapFoto').files[0];
-      if (file && file.size > 350 * 1024) return showToast('Ukuran foto maksimal 350 KB!', 'error');
-      const save = async (foto) => {
-        const list = [...getLaporanList()];
-        const payload = { id: editingLaporanId || ('LAP' + Date.now()), jenis: document.getElementById('lapJenis').value, tanggal: document.getElementById('lapTanggal').value, judul: document.getElementById('lapJudul').value.trim(), nilaiKehadiran: document.getElementById('lapNilaiKehadiran').value.trim(), isi: document.getElementById('lapIsi').value.trim(), foto, pembuat: currentUser ? currentUser.Nama : 'Pengurus' };
-        if (editingLaporanId) {
-          const i = list.findIndex(x => String(x.id) === String(editingLaporanId));
-          if (i !== -1) { if (!payload.foto) payload.foto = list[i].foto || ''; list[i] = payload; }
-        } else list.unshift(payload);
-        showLoader(true);
-        const res = await callAPI('saveAppSetting', { key: 'custom_laporan', value: JSON.stringify(list) });
-        showLoader(false);
-        showToast(res.success ? 'Laporan disimpan!' : res.message, res.success ? 'success' : 'error');
-        if (res.success) { appData.settings.custom_laporan = JSON.stringify(list); editingLaporanId = null; renderLaporan(document.getElementById('mainContent')); }
-      };
-      if (file) { const r = new FileReader(); r.onload = ev => save(ev.target.result); r.readAsDataURL(file); } else save('');
-    }
 
     // ==================== 14. HISTORY LOGIN & PASSWORD ====================
     function renderHistoryLogin(el) {
-      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Waktu</th><th class="p-4">Username</th><th class="p-4">Nama</th><th class="p-4">Role</th></tr></thead><tbody class="divide-y">${(appData.historyLogin || []).map(h => `<tr><td class="p-4 text-xs">${h.Timestamp}</td><td class="p-4 font-bold">${h.Username}</td><td class="p-4">${h.Nama}</td><td class="p-4">${h.Role}</td></tr>`).join('')}</tbody></table></div>`;
+      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Waktu</th><th class="p-4">Username</th><th class="p-4">Nama</th><th class="p-4">Role</th></tr></thead><tbody class="divide-y">${(appData.historyLogin || []).map(h => `<tr><td class="p-4 text-xs">${h.Timestamp}</td><td class="p-4 font-bold">${h.Username}</td><td class="p-4">${h.Nama}</td><td class="p-4">${h.Role}</td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada riwayat login.</td></tr>'}</tbody></table></div>`;
     }
     function renderPasswordMenu(el) {
       const canManageOthers = isAdmin() || (currentUser && String(currentUser.Role).toUpperCase() === 'KETUA');
