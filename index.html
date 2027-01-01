@@ -38,14 +38,17 @@
 
   <!-- ==================== LOGIN SCREEN ==================== -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 space-y-6">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 space-y-6 border border-emerald-100">
       <div class="text-center space-y-2">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl shadow-sm overflow-hidden">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-3xl shadow-lg overflow-hidden">
           <img id="loginCustomLogo" class="hidden w-full h-full object-cover" alt="Logo ROHIS" />
           <i id="loginDefaultLogoIcon" class="fa-solid fa-mosque"></i>
         </div>
         <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight">ROHIS SMAN 1 Jonggol</h1>
         <p class="text-xs text-slate-500">Portal Sistem Informasi Kepengurusan &amp; Anggota</p>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-900 text-xs italic leading-relaxed">
+          “Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.” <span class="not-italic font-bold block mt-1 text-[11px] text-emerald-700">— HR. Ahmad</span>
+        </div>
       </div>
       <form id="loginForm" class="space-y-4">
         <div>
@@ -65,7 +68,7 @@
             </button>
           </div>
         </div>
-        <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
+        <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2">
           <span>Masuk ke Portal</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
@@ -77,10 +80,10 @@
   <!-- ==================== APP SCREEN ==================== -->
   <div id="app-screen" class="hidden min-h-screen flex">
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 transform -translate-x-full md:translate-x-0 transition-transform duration-200 flex flex-col">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 transform -translate-x-full md:translate-x-0 transition-transform duration-200 flex flex-col shadow-xl">
       <div class="p-5 border-b border-emerald-800/80 flex items-center justify-between">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="relative w-10 h-10 rounded-xl bg-emerald-800 flex items-center justify-center flex-shrink-0 overflow-hidden">
+          <div class="relative w-10 h-10 rounded-xl bg-emerald-800 flex items-center justify-center flex-shrink-0 overflow-hidden ring-2 ring-emerald-500/40">
             <img id="sidebarCustomLogo" class="hidden w-full h-full object-cover" alt="Logo" />
             <i id="sidebarDefaultLogoIcon" class="fa-solid fa-mosque text-emerald-200"></i>
             <label id="adminLogoUploadBtn" class="hidden absolute inset-0 bg-black/50 text-white flex items-center justify-center opacity-0 hover:opacity-100 cursor-pointer transition" title="Ganti Logo (Admin)">
@@ -96,32 +99,32 @@
         <button onclick="toggleSidebar()" class="md:hidden text-emerald-200 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
-      <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1.5 text-sm">
         <p class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/70">Menu Utama</p>
-        <button data-page="dashboard" onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-house w-5 text-center"></i> Dashboard</button>
-        <button data-page="profil" onclick="navigate('profil')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-sitemap w-5 text-center"></i> Profil Kepengurusan</button>
-        <button data-page="tugas" onclick="navigate('tugas')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-clipboard-list w-5 text-center"></i> Menu Tugas</button>
-        <button data-page="proker" onclick="navigate('proker')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-diagram-project w-5 text-center"></i> Program Kerja</button>
-        <button data-page="pj" onclick="navigate('pj')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-user-tie w-5 text-center"></i> Daftar PJ</button>
-        <button data-page="jadwal" onclick="navigate('jadwal')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-calendar-days w-5 text-center"></i> Jadwal Kegiatan</button>
-        <button data-page="aspirasi" onclick="navigate('aspirasi')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-comment-dots w-5 text-center"></i> Kotak Aspirasi</button>
-        <button data-page="keuangan" onclick="navigate('keuangan')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-wallet w-5 text-center"></i> Keuangan ROHIS</button>
-        <button data-page="kas" onclick="navigate('kas')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i> Tunggakan Kas</button>
-        <button data-page="absen" onclick="navigate('absen')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-qrcode w-5 text-center"></i> Absen Code</button>
-        <button data-page="rekap" onclick="navigate('rekap')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-clipboard-check w-5 text-center"></i> Rekap Kehadiran</button>
-        <button data-page="password" onclick="navigate('password')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-shield-halved w-5 text-center"></i> Password &amp; Akun</button>
+        <button data-page="dashboard" onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-house"></i></span> Dashboard</button>
+        <button data-page="profil" onclick="navigate('profil')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-sitemap"></i></span> Profil Kepengurusan</button>
+        <button data-page="tugas" onclick="navigate('tugas')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-clipboard-list"></i></span> Menu Tugas</button>
+        <button data-page="proker" onclick="navigate('proker')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-diagram-project"></i></span> Program Kerja</button>
+        <button data-page="pj" onclick="navigate('pj')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-user-tie"></i></span> Daftar PJ</button>
+        <button data-page="jadwal" onclick="navigate('jadwal')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-calendar-days"></i></span> Jadwal Kegiatan</button>
+        <button data-page="aspirasi" onclick="navigate('aspirasi')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-comment-dots"></i></span> Kotak Aspirasi</button>
+        <button data-page="keuangan" onclick="navigate('keuangan')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-wallet"></i></span> Keuangan ROHIS</button>
+        <button data-page="kas" onclick="navigate('kas')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-file-invoice-dollar"></i></span> Tunggakan Kas</button>
+        <button data-page="absen" onclick="navigate('absen')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-qrcode"></i></span> Absen Code</button>
+        <button data-page="rekap" onclick="navigate('rekap')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-clipboard-check"></i></span> Rekap Kehadiran</button>
+        <button data-page="password" onclick="navigate('password')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-shield-halved"></i></span> Password &amp; Akun</button>
 
-        <div id="menu-pengurus-wrapper" class="hidden pt-3">
+        <div id="menu-pengurus-wrapper" class="hidden pt-3 space-y-1.5">
           <p class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-amber-300/90">Menu Pengurus</p>
-          <button data-page="laporan" onclick="navigate('laporan')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-file-lines w-5 text-center"></i> Contoh Laporan</button>
-          <button data-page="pengurus-kode" onclick="navigate('pengurus-kode')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-key w-5 text-center"></i> Buat Kode Absen</button>
-          <button data-page="pengurus-anggota" onclick="navigate('pengurus-anggota')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-users-gear w-5 text-center"></i> Daftar Anggota</button>
-          <button data-page="pengurus-history" onclick="navigate('pengurus-history')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i> History Login</button>
+          <button data-page="laporan" onclick="navigate('laporan')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-amber-400/15 text-amber-300 flex items-center justify-center text-xs"><i class="fa-solid fa-file-lines"></i></span> Contoh Laporan</button>
+          <button data-page="pengurus-kode" onclick="navigate('pengurus-kode')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-amber-400/15 text-amber-300 flex items-center justify-center text-xs"><i class="fa-solid fa-key"></i></span> Buat Kode Absen</button>
+          <button data-page="pengurus-anggota" onclick="navigate('pengurus-anggota')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-amber-400/15 text-amber-300 flex items-center justify-center text-xs"><i class="fa-solid fa-users-gear"></i></span> Daftar Anggota</button>
+          <button data-page="pengurus-history" onclick="navigate('pengurus-history')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5"><span class="w-6 h-6 rounded-lg bg-amber-400/15 text-amber-300 flex items-center justify-center text-xs"><i class="fa-solid fa-clock-rotate-left"></i></span> History Login</button>
         </div>
       </nav>
 
       <div class="p-3 border-t border-emerald-800/80">
-        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold transition">
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold shadow transition">
           <i class="fa-solid fa-right-from-bracket"></i> Keluar
         </button>
       </div>
@@ -219,7 +222,7 @@
   <script>
     // ==================== KONFIGURASI API ====================
     // GANTI dengan URL Web App Google Apps Script (/exec) Anda
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyb-ZJF2kyd4VT0cxqy0rHGWuUg5DgAePleQldyVhmwqybzu7G6OV7Ds9sIL8i5iS99/exec';
+    const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_URL_APPS_SCRIPT_ANDA/exec';
 
     const LAPORAN_DRIVE_URL = 'https://drive.google.com/drive/folders/1PUvn-zgTTkykCSrmgaslfIemQ7snRiP5?usp=drive_link';
     const JADWAL_DRIVE_URL = 'https://drive.google.com/drive/folders/1OJQt530VGkh3GSeN4aEJ7bZ25xenoekc?usp=drive_link';
@@ -284,170 +287,153 @@
       const icon = document.getElementById(iconId);
       if (!inp || !icon) return;
       if (inp.type === 'password') {
-        inp.type = 'text';
-        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      // Restore sesi saat refresh jika belum idle 5 menit
+      const savedUser = localStorage.getItem('rohis_session_user');
+      const lastActive = Number(localStorage.getItem('rohis_last_active') || 0);
+      if (savedUser && (Date.now() - lastActive) < IDLE_LIMIT_MS) {
+        try {
+          const parsed = JSON.parse(savedUser);
+          const lastPage = localStorage.getItem('rohis_last_page') || 'dashboard';
+          enterApp(parsed, lastPage);
+          refreshAllData(true);
+        } catch (err) {
+          clearSession();
+        }
       } else {
-        inp.type = 'password';
-        icon.classList.replace('fa-eye-slash', 'fa-eye');
+        clearSession();
       }
-    }
+    });
 
-    function isPengurus() {
-      if (!currentUser) return false;
-      return ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA', 'KOORDINATOR'].includes(String(currentUser.Role || '').toUpperCase());
-    }
-
-    function isAdminOrKetuaOrWakil() {
-      if (!currentUser) return false;
-      return ['ADMIN', 'KETUA', 'WAKIL'].includes(String(currentUser.Role || '').toUpperCase());
-    }
-
-    function canEditModule(moduleName) {
-      if (!currentUser) return false;
-      const role = String(currentUser.Role || '').toUpperCase();
-      if (role === 'ADMIN' || role === 'KETUA') return true;
-      const izin = String(currentUser.Izin_Edit || '').toUpperCase();
-      if (izin === 'ALL') return true;
-      return izin.split(',').map(s => s.trim()).includes(moduleName.toUpperCase());
-    }
-
-    function isActiveUser(u) {
-      return String(u.Role || '').toUpperCase() !== 'TIDAK AKTIF' &&
-             String(u.Jabatan || '').toUpperCase() !== 'TIDAK AKTIF';
-    }
-
-    // ==================== SESSION & 5-MINUTE IDLE AUTO-LOGOUT ====================
-    function saveSession() {
+    // ==================== MODAL PROFIL & EDIT ANGGOTA ====================
+    function openProfileModal() {
       if (!currentUser) return;
-      localStorage.setItem('rohis_session_user', JSON.stringify(currentUser));
-      localStorage.setItem('rohis_last_page', currentPage);
-      localStorage.setItem('rohis_last_active', String(Date.now()));
+      document.getElementById('profNama').value = currentUser.Nama || '';
+      document.getElementById('profKelas').value = currentUser.Kelas || '';
+      document.getElementById('profDivisi').value = currentUser.Divisi || '';
+      document.getElementById('profJabatan').value = currentUser.Jabatan || '';
+      document.getElementById('profNo').value = currentUser.No_Pribadi || '';
+      document.getElementById('profOrtu').value = currentUser.No_Ortu || '';
+      document.getElementById('profileModal').classList.remove('hidden');
     }
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
 
-    function clearSession() {
-      localStorage.removeItem('rohis_session_user');
-      localStorage.removeItem('rohis_last_page');
-      localStorage.removeItem('rohis_last_active');
-    }
-
-    function resetIdleTimer() {
-      if (!currentUser) return;
-      localStorage.setItem('rohis_last_active', String(Date.now()));
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        if (currentUser) {
-          logout(true);
-        }
-      }, IDLE_LIMIT_MS);
-    }
-
-    function initIdleListeners() {
-      ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
-        window.addEventListener(evt, () => {
-          if (currentUser) resetIdleTimer();
-        }, { passive: true });
-      });
-    }
-
-    function applyLogoFromSettings() {
-      const logo = (appData.settings && appData.settings.app_logo) || localStorage.getItem('rohis_custom_logo');
-      ['sidebar', 'login'].forEach(prefix => {
-        const img = document.getElementById(prefix + 'CustomLogo');
-        const icon = document.getElementById(prefix + 'DefaultLogoIcon');
-        if (logo && img && icon) {
-          img.src = logo;
-          img.classList.remove('hidden');
-          icon.classList.add('hidden');
-        }
-      });
-    }
-
-    async function handleLogoUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const dataUrl = e.target.result;
-        localStorage.setItem('rohis_custom_logo', dataUrl);
-        if (!appData.settings) appData.settings = {};
-        appData.settings.app_logo = dataUrl;
-        applyLogoFromSettings();
-        const res = await callAPI('saveAppSetting', { key: 'app_logo', value: dataUrl });
-        showToast(res && res.success ? 'Logo global diperbarui!' : 'Logo disimpan lokal.', res && res.success ? 'success' : 'error');
+    async function saveMyProfile(e) {
+      e.preventDefault();
+      const userObj = {
+        ID: currentUser.ID,
+        Nama: document.getElementById('profNama').value.trim(),
+        Kelas: document.getElementById('profKelas').value.trim(),
+        Divisi: document.getElementById('profDivisi').value.trim(),
+        Jabatan: document.getElementById('profJabatan').value.trim(),
+        No_Pribadi: document.getElementById('profNo').value.trim(),
+        No_Ortu: document.getElementById('profOrtu').value.trim()
       };
-      reader.readAsDataURL(file);
-    }
-
-    function enterApp(user, targetPage = 'dashboard') {
-      currentUser = user;
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-screen').classList.remove('hidden');
-      document.getElementById('headerUserName').textContent = currentUser.Nama || currentUser.Username;
-      document.getElementById('headerUserJabatan').textContent = `${currentUser.Jabatan || '-'} • ${currentUser.Role || '-'}`;
-      document.getElementById('sidebarRoleBadge').textContent = currentUser.Role || 'ANGGOTA';
-      document.getElementById('menu-pengurus-wrapper').classList.toggle('hidden', !isPengurus());
-      document.getElementById('adminLogoUploadBtn').classList.toggle('hidden', String(currentUser.Role || '').toUpperCase() !== 'ADMIN');
-      applyLogoFromSettings();
-      navigate(targetPage);
-      resetIdleTimer();
-    }
-
-    function logout(auto = false) {
-      clearTimeout(idleTimer);
-      clearSession();
-      currentUser = null;
-      document.getElementById('app-screen').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-      document.getElementById('loginPassword').value = '';
-      showToast(auto ? 'Sesi berakhir karena tidak ada aktivitas selama 5 menit.' : 'Anda telah keluar.', auto ? 'error' : 'success');
-    }
-
-    async function refreshAllData(silent = false) {
-      if (!silent) showLoader(true);
-      const res = await callAPI('getAllAppData');
-      if (!silent) showLoader(false);
+      showLoader(true);
+      const res = await callAPI('updateUserRecord', { userObj });
+      showLoader(false);
+      showToast((res && res.message) || 'Selesai', res && res.success ? 'success' : 'error');
       if (res && res.success) {
-        appData = res;
-        if (currentUser) {
-          const updated = (appData.users || []).find(u => String(u.ID) === String(currentUser.ID));
-          if (updated) {
-            currentUser = { ...currentUser, ...updated };
-            document.getElementById('headerUserName').textContent = currentUser.Nama || currentUser.Username;
-            document.getElementById('headerUserJabatan').textContent = `${currentUser.Jabatan || '-'} • ${currentUser.Role || '-'}`;
-            saveSession();
-          }
-        }
-        applyLogoFromSettings();
-        navigate(currentPage);
-      } else if (!silent) {
-        showToast((res && res.message) || 'Gagal memuat data.', 'error');
+        currentUser = { ...currentUser, ...userObj };
+        saveSession();
+        closeProfileModal();
+        refreshAllData(true);
       }
     }
 
-    // ==================== INIT ====================
-    document.addEventListener('DOMContentLoaded', () => {
-      initIdleListeners();
-      applyLogoFromSettings();
+    function openEditUserModal(userId) {
+      const u = (appData.users || []).find(x => String(x.ID) === String(userId));
+      if (!u) return;
+      document.getElementById('editUserId').value = u.ID;
+      document.getElementById('editNama').value = u.Nama || '';
+      document.getElementById('editKelas').value = u.Kelas || '';
+      document.getElementById('editDivisi').value = u.Divisi || '';
+      document.getElementById('editJabatan').value = u.Jabatan || '';
+      document.getElementById('editRole').value = u.Role || 'ANGGOTA';
+      document.getElementById('editNo').value = u.No_Pribadi || '';
+      document.getElementById('editOrtu').value = u.No_Ortu || '';
+      document.getElementById('editIzin').value = u.Izin_Edit || 'NONE';
+      document.getElementById('editUserModal').classList.remove('hidden');
+    }
+    function closeEditUserModal() { document.getElementById('editUserModal').classList.add('hidden'); }
 
-      const loginForm = document.getElementById('loginForm');
-      loginForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const username = document.getElementById('loginUsername').value.trim();
-        const password = document.getElementById('loginPassword').value.trim();
-        showLoader(true);
-        const res = await callAPI('loginUser', { username, password });
-        showLoader(false);
-        if (!res || !res.success) {
-          return showToast((res && res.message) || 'Username atau password salah!', 'error');
-        }
-        const savedPage = localStorage.getItem('rohis_last_page') || 'dashboard';
-        enterApp(res.user, savedPage);
-        saveSession();
-        showToast('Assalamu\'alaikum, ' + (res.user.Nama || res.user.Username) + '!');
+    async function saveEditedUser(e) {
+      e.preventDefault();
+      const userObj = {
+        ID: document.getElementById('editUserId').value,
+        Nama: document.getElementById('editNama').value.trim(),
+        Kelas: document.getElementById('editKelas').value.trim(),
+        Divisi: document.getElementById('editDivisi').value.trim(),
+        Jabatan: document.getElementById('editJabatan').value.trim(),
+        Role: document.getElementById('editRole').value,
+        No_Pribadi: document.getElementById('editNo').value.trim(),
+        No_Ortu: document.getElementById('editOrtu').value.trim(),
+        Izin_Edit: document.getElementById('editIzin').value.trim()
+      };
+      showLoader(true);
+      const res = await callAPI('updateUserRecord', { userObj });
+      showLoader(false);
+      showToast((res && res.message) || 'Selesai', res && res.success ? 'success' : 'error');
+      if (res && res.success) {
+        closeEditUserModal();
         refreshAllData(true);
-      });
+      }
+    }
 
-    // ==================== 1. DASHBOARD (TEMA EMERALD + KALENDER) ====================
+    // ==================== NAVIGATION ====================
+    function navigate(page) {
+      currentPage = page;
+      if (currentUser) localStorage.setItem('rohis_last_page', page);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === page);
+      });
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+      }
+
+      const titles = {
+        dashboard: currentUser ? `Assalamu'alaikum, ${(currentUser.Nama || currentUser.Username).split(' ')[0]} 👋` : 'Dashboard',
+        profil: 'Profil Kepengurusan',
+        tugas: 'Menu Tugas',
+        proker: 'Program Kerja',
+        pj: 'Daftar PJ Kegiatan',
+        jadwal: 'Jadwal Kegiatan',
+        aspirasi: 'Kotak Aspirasi',
+        keuangan: 'Keuangan ROHIS',
+        kas: 'Tunggakan Uang Kas',
+        absen: 'Absen Code',
+        rekap: 'Rekap Kehadiran',
+        password: 'Password & Keamanan Akun',
+        laporan: 'Contoh Laporan (Google Drive)',
+        'pengurus-kode': 'Buat Kode Absen',
+        'pengurus-anggota': 'Daftar Anggota',
+        'pengurus-history': 'History Login'
+      };
+      document.getElementById('pageTitle').textContent = titles[page] || 'Web ROHIS';
+
+      const el = document.getElementById('mainContent');
+      switch (page) {
+        case 'dashboard': renderDashboard(el); break;
+        case 'profil': renderProfilKepengurusan(el); break;
+        case 'tugas': renderTugas(el); break;
+        case 'proker': renderProker(el); break;
+        case 'pj': renderPJ(el); break;
+        case 'jadwal': renderJadwal(el); break;
+        case 'aspirasi': renderAspirasi(el); break;
+        case 'keuangan': renderKeuangan(el); break;
+        case 'kas': renderKas(el); break;
+        case 'absen': renderAbsen(el); break;
+        case 'rekap': renderRekap(el); break;
+        case 'password': renderPasswordMenu(el); break;
+        case 'laporan': renderLaporan(el); break;
+        case 'pengurus-kode': renderBuatKode(el); break;
+        case 'pengurus-anggota': renderDaftarAnggota(el); break;
+        case 'pengurus-history': renderHistoryLogin(el); break;
+        default: renderDashboard(el);
+      }
+    }
+
+    // ==================== 1. DASHBOARD (TEMA EMERALD + KALENDER + HADITS) ====================
     function renderDashboard(el) {
       const activeUsers = (appData.users || []).filter(isActiveUser).length;
       const prokerList = appData.proker || [];
@@ -456,6 +442,13 @@
       const masuk = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'MASUK').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const saldo = masuk - keluar;
+
+      const haditsList = [
+        { teks: '“Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.”', sumber: 'HR. Ahmad' },
+        { teks: '“Barang siapa menempuh jalan untuk mencari ilmu, maka Allah akan mudahkan baginya jalan menuju surga.”', sumber: 'HR. Muslim' },
+        { teks: '“Senyummu di hadapan saudaramu adalah sedekah.”', sumber: 'HR. Tirmidzi' }
+      ];
+      const haditsHariIni = haditsList[new Date().getDate() % haditsList.length];
 
       const now = new Date();
       const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -481,6 +474,17 @@
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <!-- KOLOM KIRI (8/12) -->
           <div class="xl:col-span-8 space-y-5">
+            <div class="rohis-card p-5 bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-book-quran"></i></div>
+                <div>
+                  <span class="badge bg-emerald-700 text-white mb-1.5">Hadits Pilihan</span>
+                  <p class="text-sm font-semibold text-emerald-950 italic leading-relaxed">${haditsHariIni.teks}</p>
+                  <p class="text-xs font-bold text-emerald-700 mt-1">— ${haditsHariIni.sumber}</p>
+                </div>
+              </div>
+            </div>
+
             <div>
               <div class="flex items-center justify-between mb-3">
                 <h3 class="font-bold text-base text-slate-800">Ringkasan ROHIS</h3>
