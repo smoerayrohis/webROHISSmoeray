@@ -1312,6 +1312,38 @@
                   </select>
                 </div>` : ''}
               </div>
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <span><i class="fa-regular fa-calendar mr-1"></i>Target: ${p.Target_Tanggal || '-'}</span>
+              </div>
+            </div>`;
+          }).join('') || '<div class="rohis-card p-8 text-center text-slate-400 md:col-span-2 lg:col-span-3 text-sm">Tidak ada program kerja yang sesuai filter.</div>'}
+        </div>
+      </div>`;
+    }
+
+    async function submitProker(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('addRecord', {
+        sheetName: 'Proker',
+        rowArray: [
+          'PK' + Date.now(),
+          document.getElementById('pkNama').value.trim(),
+          document.getElementById('pkDivisi').value.trim(),
+          document.getElementById('pkPJ').value.trim(),
+          document.getElementById('pkTarget').value,
+          document.getElementById('pkStatus').value,
+          document.getElementById('pkKet').value.trim() || '-'
+        ]
+      });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        e.target.reset();
+        refreshAllData();
+      }
+    }
+
     // ==================== 4B. MENU TUGAS (BPH, KOORDINATOR DIVISI, ANGGOTA) ====================
     let tugasSubTab = 'BPH';
 
@@ -1455,6 +1487,40 @@
     }
 
     // ==================== 5. DAFTAR PJ KEGIATAN ====================
+    function renderPJ(el) {
+      const list = appData.proker || [];
+      el.innerHTML = `<div class="rohis-card overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-600">
+            <tr>
+              <th class="p-4">Penanggung Jawab (PJ)</th>
+              <th class="p-4">Program Kerja</th>
+              <th class="p-4">Divisi</th>
+              <th class="p-4">Target</th>
+              <th class="p-4">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map(p => {
+              const normStatus = normalizeProkerStatus(p.Status);
+              const badgeClass = normStatus === 'Terlaksana'
+                ? 'bg-sky-100 text-sky-800'
+                : (normStatus === 'Sedang Dipersiapkan'
+                    ? 'bg-amber-100 text-amber-800'
+                    : (normStatus === 'Diganti Kegiatan Lain' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'));
+              return `<tr class="hover:bg-slate-50">
+                <td class="p-4 font-bold text-slate-800">${p.PJ || '-'}</td>
+                <td class="p-4">${p.Nama_Program || '-'}</td>
+                <td class="p-4">${p.Divisi || '-'}</td>
+                <td class="p-4">${p.Target_Tanggal || '-'}</td>
+                <td class="p-4"><span class="badge ${badgeClass}">${normStatus}</span></td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data PJ kegiatan.</td></tr>'}
+          </tbody>
+        </table>
+      </div>`;
+    }
+
     // ==================== 6. JADWAL KEGIATAN (SUB-MENU & FOTO DRIVE) ====================
     let jadwalSubMenu = 'Jadwal Kegiatan';
     let driveJadwalPhotos = [];
