@@ -68,7 +68,7 @@
           <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk ke Aplikasi
         </button>
       </form>
-      <p class="text-center text-[11px] text-slate-400 mt-6">© 2026 Rohani Islam SMAN 1 Jonggol</p>
+      <p class="text-center text-[11px] text-slate-400 mt-6">© 2027 Rohani Islam SMAN 1 Jonggol</p>
     </div>
   </div>
 
@@ -106,6 +106,7 @@
         <button onclick="navigate('aspirasi')" data-page="aspirasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-comment-dots w-5 text-center"></i> Kotak Aspirasi</button>
         <button onclick="navigate('keuangan')" data-page="keuangan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-wallet w-5 text-center"></i> Keuangan</button>
         <button onclick="navigate('absen')" data-page="absen" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-qrcode w-5 text-center"></i> Absen Code</button>
+        <button onclick="navigate('rekap-kehadiran')" data-page="rekap-kehadiran" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-clipboard-check w-5 text-center"></i> Rekap Kehadiran</button>
         <button id="navPasswordBtn" onclick="navigate('password')" data-page="password" class="hidden nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-key w-5 text-center"></i> Password Akun</button>
 
         <!-- MENU KHUSUS PENGURUS -->
@@ -668,6 +669,7 @@
         keuangan: 'Keuangan ROHIS',
         kas: 'Tunggakan Uang Kas (Pengurus)',
         absen: 'Absen Code',
+        'rekap-kehadiran': 'Rekap Kehadiran',
         'contoh-laporan': 'Contoh Laporan (Google Drive)',
         password: 'Password & Keamanan Akun',
         'pengurus-kode': 'Buat Kode Absen',
@@ -689,6 +691,7 @@
         case 'keuangan': renderKeuangan(el); break;
         case 'kas': renderKas(el); break;
         case 'absen': renderAbsen(el); break;
+        case 'rekap-kehadiran': renderRekapKehadiran(el); break;
         case 'contoh-laporan': renderContohLaporan(el); break;
         case 'password': renderPasswordMenu(el); break;
         case 'pengurus-kode': renderBuatKode(el); break;
@@ -791,10 +794,10 @@
         pembina: ['Dian Andriana, M.Pd.'],
         mentor: ['Fasiyah Noor, M.I.Kom'],
         koordinatorDivisi: [
-          { divisi: 'Syiar & Dakwah', koordinator: 'Koordinator Divisi Syiar' },
-          { divisi: 'Kaderisasi & Pembinaan', koordinator: 'Koordinator Divisi Kaderisasi' },
-          { divisi: 'Media & Kreatif', koordinator: 'Koordinator Divisi Media' },
-          { divisi: 'Logistik & Perlengkapan', koordinator: 'Koordinator Divisi Logistik' }
+          { divisi: 'Dakwah', koordinator: 'Koordinator Divisi Dakwah' },
+          { divisi: 'Kesenian', koordinator: 'Koordinator Divisi Kesenian' },
+          { divisi: 'Media', koordinator: 'Koordinator Divisi Media' },
+          { divisi: 'Humas', koordinator: 'Koordinator Divisi Humas' }
         ],
         peraturan: [
           'Setiap anggota dan pengurus wajib menjaga nama baik ROHIS dan SMAN 1 Jonggol di dalam maupun di luar sekolah.',
@@ -1360,7 +1363,6 @@
         : allAsp.filter(a => String(a.Kategori || '').toLowerCase() === aspirasiFilterKat.toLowerCase());
 
       el.innerHTML = `<div class="space-y-5">
-        <!-- HERO BANNER KOTAK ASPIRASI -->
         <div class="rohis-dark-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-start gap-4">
             <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl flex-shrink-0">
@@ -1378,7 +1380,6 @@
           </div>
         </div>
 
-        <!-- FORM KIRIM ASPIRASI -->
         <div class="rohis-card p-6 border-t-4 border-t-emerald-500">
           <h3 class="font-extrabold text-sm text-slate-800 mb-3"><i class="fa-solid fa-paper-plane text-emerald-600 mr-1.5"></i> Tulis Aspirasi Baru</h3>
           <div class="mb-3.5 flex flex-wrap gap-2">
@@ -1410,7 +1411,6 @@
           </form>
         </div>
 
-        <!-- FILTER KATEGORI & DAFTAR ASPIRASI -->
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-extrabold text-sm text-slate-800"><i class="fa-solid fa-inbox text-amber-500 mr-1.5"></i> Aspirasi Masuk (${filteredAsp.length})</h3>
@@ -1493,52 +1493,171 @@
       el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Bulan</th><th class="p-4">Nominal</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.kas || []).map(k => `<tr><td class="p-4 font-bold text-slate-800">${k.Nama}</td><td class="p-4">${k.Kelas}</td><td class="p-4">${k.Bulan}</td><td class="p-4 font-bold">${formatRupiah(k.Nominal)}</td><td class="p-4"><span class="badge ${String(k.Status).toUpperCase() === 'LUNAS' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${k.Status}</span></td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada data tunggakan kas.</td></tr>'}</tbody></table></div>`;
     }
 
-    // ==================== 10. ABSEN CODE ====================
+    // ==================== 10. ABSEN CODE & REKAP KEHADIRAN (FILTER PERBULAN) ====================
+    let rekapBulanFilter = 'ALL';
+
+    function extractMonthKeyFromTimestamp(ts) {
+      const str = String(ts || '').trim();
+      const matchYm = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (matchYm) {
+        return `${matchYm[1]}-${String(matchYm[2]).padStart(2, '0')}`;
+      }
+      const matchDmY = str.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (matchDmY) {
+        return `${matchDmY[3]}-${String(matchDmY[2]).padStart(2, '0')}`;
+      }
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function formatMonthLabel(ym) {
+      const parts = String(ym || '').split('-');
+      if (parts.length !== 2) return ym || '-';
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const mName = monthNames[mIdx] || parts[1];
+      return `${mName} ${parts[0]}`;
+    }
+
+    function onRekapBulanChange(val) {
+      rekapBulanFilter = val || 'ALL';
+      renderRekapKehadiran(document.getElementById('mainContent'));
+    }
+
     function renderAbsen(el) {
       el.innerHTML = `<div class="max-w-lg mx-auto rohis-card p-6 text-center">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-qrcode"></i></div>
         <h3 class="font-bold text-lg text-slate-800">Input Kode Absensi</h3>
         <p class="text-xs text-slate-400 mb-5">Masukkan kode absen yang diberikan pengurus.</p>
         <form onsubmit="handleSubmitAbsen(event)" class="space-y-3">
-          <input id="inputKodeAbsen" required placeholder="Contoh: ROHIS2026" class="w-full text-center font-bold uppercase tracking-widest border border-slate-200 p-3 rounded-xl text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <input id="inputKodeAbsen" required placeholder="Contoh: ROHIS2027" class="w-full text-center font-bold uppercase tracking-widest border border-slate-200 p-3 rounded-xl text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm">Kirim Kehadiran</button>
         </form>
       </div>`;
     }
+
     async function handleSubmitAbsen(e) {
       e.preventDefault();
+      const kodeVal = document.getElementById('inputKodeAbsen').value.trim().toUpperCase();
       showLoader(true);
-      const res = await callAPI('submitAbsenCode', { kode: document.getElementById('inputKodeAbsen').value.trim().toUpperCase(), user: currentUser });
+      const res = await callAPI('submitAbsenCode', { kode: kodeVal, user: currentUser });
       showLoader(false);
       showToast(res.message, res.success ? 'success' : 'error');
       if (res.success) {
+        if (!Array.isArray(appData.absenLog)) appData.absenLog = [];
+        const matchedCode = (appData.absenKode || []).find(c => String(c.Kode || '').trim().toUpperCase() === kodeVal);
+        const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+        appData.absenLog.unshift({
+          ID: 'ABS' + Date.now(),
+          Timestamp: nowStr,
+          Kode: kodeVal,
+          Kegiatan: matchedCode ? matchedCode.Kegiatan : '-',
+          Username: currentUser ? currentUser.Username : '',
+          Nama: currentUser ? currentUser.Nama : '',
+          Kelas: currentUser ? currentUser.Kelas : '',
+          Status_Hadir: 'HADIR'
+        });
         e.target.reset();
-        refreshAllData(true);
+        await refreshAllData(true);
+        navigate('rekap-kehadiran');
       }
+    }
+
+    function renderRekapKehadiran(el) {
+      const logs = Array.isArray(appData.absenLog) ? [...appData.absenLog] : [];
+      const kodeMap = {};
+      (appData.absenKode || []).forEach(c => {
+        if (c.Kode) kodeMap[String(c.Kode).trim().toUpperCase()] = c.Kegiatan || '-';
+      });
+
+      const visibleLogs = isPengurus()
+        ? logs
+        : logs.filter(l =>
+            String(l.Username || '').trim().toLowerCase() === String((currentUser && currentUser.Username) || '').trim().toLowerCase() ||
+            String(l.Nama || '').trim().toLowerCase() === String((currentUser && currentUser.Nama) || '').trim().toLowerCase()
+          );
+
+      const monthKeys = Array.from(
+        new Set(visibleLogs.map(item => extractMonthKeyFromTimestamp(item.Timestamp)).filter(Boolean))
+      ).sort((a, b) => (a < b ? 1 : -1));
+
+      if (rekapBulanFilter !== 'ALL' && !monthKeys.includes(rekapBulanFilter)) {
+        rekapBulanFilter = 'ALL';
+      }
+
+      const filteredLogs = rekapBulanFilter === 'ALL'
+        ? visibleLogs
+        : visibleLogs.filter(item => extractMonthKeyFromTimestamp(item.Timestamp) === rekapBulanFilter);
+
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-clipboard-check mr-1"></i> Data Kehadiran</span>
+            <h2 class="text-xl font-extrabold">Rekap Kehadiran</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">${isPengurus() ? 'Menampilkan seluruh kehadiran anggota yang telah melakukan absen.' : 'Menampilkan riwayat kehadiran Anda yang sudah tercatat.'}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-white/15 px-4 py-2 rounded-2xl text-xs font-extrabold">${filteredLogs.length} Tercatat</span>
+            <button type="button" onclick="navigate('absen')" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2 rounded-xl text-xs shadow transition">
+              <i class="fa-solid fa-qrcode mr-1"></i> Absen Lagi
+            </button>
+          </div>
+        </div>
+
+        <div class="rohis-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+            <i class="fa-solid fa-calendar-days text-emerald-600"></i>
+            <span>Filter Rekap Perbulan:</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="filterRekapBulan" onchange="onRekapBulanChange(this.value)" class="border border-slate-200 bg-slate-50 focus:bg-white text-slate-800 font-bold text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL" ${rekapBulanFilter === 'ALL' ? 'selected' : ''}>Semua Bulan (${visibleLogs.length})</option>
+              ${monthKeys.map(ym => `<option value="${ym}" ${rekapBulanFilter === ym ? 'selected' : ''}>${formatMonthLabel(ym)}</option>`).join('')}
+            </select>
+            ${rekapBulanFilter !== 'ALL' ? `<button type="button" onclick="onRekapBulanChange('ALL')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">Reset</button>` : ''}
+          </div>
+        </div>
+
+        <div class="rohis-card overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-600">
+              <tr>
+                <th class="p-4">Waktu</th>
+                <th class="p-4">Kode</th>
+                <th class="p-4">Kegiatan</th>
+                <th class="p-4">Nama</th>
+                <th class="p-4">Kelas</th>
+                <th class="p-4">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filteredLogs.map(item => {
+                const kCode = String(item.Kode || '').trim().toUpperCase();
+                const kegiatanNama = item.Kegiatan || kodeMap[kCode] || '-';
+                return `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-4 text-xs text-slate-500 whitespace-nowrap">${item.Timestamp || '-'}</td>
+                    <td class="p-4 font-extrabold text-emerald-800 tracking-wider">${kCode || '-'}</td>
+                    <td class="p-4 font-semibold text-slate-700">${kegiatanNama}</td>
+                    <td class="p-4 font-bold text-slate-800">${item.Nama || '-'}</td>
+                    <td class="p-4">${item.Kelas || '-'}</td>
+                    <td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${item.Status_Hadir || 'HADIR'}</span></td>
+                  </tr>`;
+              }).join('') || `<tr><td colspan="6" class="p-8 text-center text-slate-400">${rekapBulanFilter === 'ALL' ? 'Belum ada data kehadiran yang tercatat.' : 'Tidak ada data kehadiran pada bulan ' + formatMonthLabel(rekapBulanFilter) + '.'}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
     }
 
     // ==================== 11. BUAT KODE ABSEN (PENGURUS) ====================
     function renderBuatKode(el) {
       el.innerHTML = `<div class="space-y-5">
-        <div class="rohis-card p-5">
-          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-key text-emerald-600 mr-1"></i> Buat Kode Absen Baru</h3>
-          <form onsubmit="submitKodeAbsen(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
-            <input id="kbKode" required placeholder="KODE (cth: JUMAT1)" class="border p-2.5 rounded-xl uppercase font-bold">
-            <input id="kbTanggal" type="date" required class="border p-2.5 rounded-xl">
-            <input id="kbKegiatan" required placeholder="Nama Kegiatan" class="border p-2.5 rounded-xl">
-            <button type="submit" class="btn-primary rounded-xl px-4 py-2.5">Buat Kode</button>
-          </form>
-        </div>
-        <div class="rohis-card overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-xs uppercase">
-              <tr><th class="p-4">Kode</th><th class="p-4">Tanggal</th><th class="p-4">Kegiatan</th><th class="p-4">Status</th></tr>
-            </thead>
-            <tbody class="divide-y">
-              ${(appData.absenKode || []).map(c => `<tr><td class="p-4 font-extrabold text-emerald-800 tracking-wider">${c.Kode}</td><td class="p-4">${c.Tanggal}</td><td class="p-4">${c.Kegiatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${c.Status}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada kode absen dibuat.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
+        <div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Buat Kode Absen Baru</h3><form onsubmit="submitKodeAbsen(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm"><input id="kbKode" required placeholder="KODE" class="border p-2.5 rounded-xl uppercase font-bold"><input id="kbTanggal" type="date" required class="border p-2.5 rounded-xl"><input id="kbKegiatan" required placeholder="Nama Kegiatan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Buat Kode</button></form></div>
+        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Kode</th><th class="p-4">Tanggal</th><th class="p-4">Kegiatan</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${(appData.absenKode || []).map(c => `<tr><td class="p-4 font-extrabold text-emerald-800">${c.Kode}</td><td class="p-4">${c.Tanggal}</td><td class="p-4">${c.Kegiatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${c.Status}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada kode absen dibuat.</td></tr>'}</tbody></table></div>
       </div>`;
     }
     async function submitKodeAbsen(e) {
