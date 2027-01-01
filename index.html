@@ -965,7 +965,7 @@
     async function submitProker(e) {
       e.preventDefault();
       const row = [
-        'PK' + Date.now(),
+        'PK' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         document.getElementById('pkNama').value.trim(),
         document.getElementById('pkDivisi').value.trim(),
         document.getElementById('pkPJ').value.trim(),
@@ -991,81 +991,132 @@
       if (res && res.success) refreshAllData(true);
     }
 
-    // ==================== 5. DAFTAR PJ KEGIATAN (SHEET Daftar_PJ) ====================
+    // ==================== 5. DAFTAR PJ KEGIATAN (PENYIMPANAN SHEET Daftar_PJ) ====================
     function renderPJ(el) {
       const canEdit = canEditModule('PJ') || canEditModule('PROKER');
-      const list = appData.daftarPJ || [];
-      el.innerHTML = `<div class="space-y-5">
-        <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-user-tie mr-1"></i> Penanggung Jawab</span>
-            <h2 class="text-xl font-extrabold">Daftar PJ Kegiatan</h2>
-    // ==================== 5. DAFTAR PJ KEGIATAN ====================
-    function renderPJ(el) {
-      const canEdit = canEditModule('PJ') || canEditModule('PROKER');
-      const list = appData.daftarPJ || [];
-      el.innerHTML = `<div class="space-y-5">
-        ${canEdit ? `
-        <div class="rohis-card p-5">
-          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Tambah Data PJ</h3>
-          <form onsubmit="submitNewPJ(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm">
-            <input id="pjNamaInput" required placeholder="Nama PJ" class="border p-2.5 rounded-xl" />
-            <input id="pjKegiatanInput" required placeholder="Kegiatan" class="border p-2.5 rounded-xl" />
-            <input id="pjBidangInput" required placeholder="Divisi" class="border p-2.5 rounded-xl" />
-            <input id="pjKontakInput" placeholder="Kontak" class="border p-2.5 rounded-xl" />
-            <input id="pjTanggalInput" type="date" class="border p-2.5 rounded-xl" />
-            <button type="submit" class="btn-primary rounded-xl px-4 py-2.5">Simpan</button>
-          </form>
-        </div>` : ''}
-        <div class="rohis-card overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr><th class="p-4">Penanggung Jawab</th><th class="p-4">Kegiatan</th><th class="p-4">Divisi</th><th class="p-4">Kontak</th><th class="p-4">Tanggal</th><th class="p-4">Status</th>${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}</tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${list.map(p => `
-                  <tr class="hover:bg-slate-50">
-                    <td class="p-4 font-bold text-slate-800">${p.Nama_PJ || '-'}</td>
-                    <td class="p-4">${p.Kegiatan || '-'}</td>
-                    <td class="p-4">${p.Bidang || '-'}</td>
-                    <td class="p-4">${p.Kontak || '-'}</td>
-                    <td class="p-4">${p.Tanggal || '-'}</td>
-                    <td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${p.Status || 'AKTIF'}</span></td>
-                    ${canEdit ? `<td class="p-4 text-center"><button onclick="deletePJItem('${p.ID}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button></td>` : ''}
+      const list = Array.isArray(appData.daftarPJ) ? appData.daftarPJ : [];
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          ${canEdit ? `
+          <div class="rohis-card p-5">
+            <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Tambah Data PJ</h3>
+            <form onsubmit="submitNewPJ(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm">
+              <input id="pjNamaInput" required placeholder="Nama PJ" class="border border-slate-200 p-2.5 rounded-xl" />
+              <input id="pjKegiatanInput" required placeholder="Kegiatan" class="border border-slate-200 p-2.5 rounded-xl" />
+              <input id="pjBidangInput" required placeholder="Divisi" class="border border-slate-200 p-2.5 rounded-xl" />
+              <input id="pjKontakInput" placeholder="Kontak" class="border border-slate-200 p-2.5 rounded-xl" />
+              <input id="pjTanggalInput" type="date" class="border border-slate-200 p-2.5 rounded-xl" />
+              <button type="submit" class="btn-primary rounded-xl px-4 py-2.5">Simpan</button>
+            </form>
+          </div>` : ''}
+
+          <div class="rohis-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th class="p-4">Penanggung Jawab</th>
+                    <th class="p-4">Kegiatan</th>
+                    <th class="p-4">Divisi</th>
+                    <th class="p-4">Kontak</th>
+                    <th class="p-4">Tanggal</th>
+                    <th class="p-4">Status</th>
+                    ${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}
                   </tr>
-                `).join('') || `<tr><td colspan="${canEdit ? 7 : 6}" class="p-6 text-center text-slate-400">Belum ada data PJ.</td></tr>`}
-              </tbody>
-            </table>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${list.map(p => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-4 font-bold text-slate-800">${p.Nama_PJ || '-'}</td>
+                      <td class="p-4">${p.Kegiatan || '-'}</td>
+                      <td class="p-4">${p.Bidang || '-'}</td>
+                      <td class="p-4">${p.Kontak || '-'}</td>
+                      <td class="p-4">${p.Tanggal || '-'}</td>
+                      <td class="p-4">
+                        ${canEdit ? `
+                          <select onchange="updatePJStatus('${p.ID}', this.value)" class="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white font-semibold">
+                            ${['AKTIF', 'SELESAI', 'DIGANTI'].map(st => `<option value="${st}" ${String(p.Status || 'AKTIF').toUpperCase() === st ? 'selected' : ''}>${st}</option>`).join('')}
+                          </select>
+                        ` : `<span class="badge bg-emerald-100 text-emerald-800">${p.Status || 'AKTIF'}</span>`}
+                      </td>
+                      ${canEdit ? `
+                        <td class="p-4 text-center">
+                          <button type="button" onclick="deletePJItem('${p.ID}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 rounded-lg hover:bg-rose-50" title="Hapus Data PJ">
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </td>
+                      ` : ''}
+                    </tr>
+                  `).join('') || `<tr><td colspan="${canEdit ? 7 : 6}" class="p-6 text-center text-slate-400">Belum ada data PJ.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>`;
+      `;
     }
 
     async function submitNewPJ(e) {
       e.preventDefault();
-      const row = [
-        'PJ' + Date.now(),
-        document.getElementById('pjNamaInput').value.trim(),
-        document.getElementById('pjKegiatanInput').value.trim(),
-        document.getElementById('pjBidangInput').value.trim(),
-        document.getElementById('pjKontakInput').value.trim() || '-',
-        document.getElementById('pjTanggalInput').value || '-',
-        'AKTIF'
-      ];
+      const pjId = 'PJ' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      const pjObj = {
+        ID: pjId,
+        Nama_PJ: document.getElementById('pjNamaInput').value.trim(),
+        Kegiatan: document.getElementById('pjKegiatanInput').value.trim(),
+        Bidang: document.getElementById('pjBidangInput').value.trim(),
+        Kontak: document.getElementById('pjKontakInput').value.trim() || '-',
+        Tanggal: document.getElementById('pjTanggalInput').value || '-',
+        Status: 'AKTIF'
+      };
+      const row = [pjObj.ID, pjObj.Nama_PJ, pjObj.Kegiatan, pjObj.Bidang, pjObj.Kontak, pjObj.Tanggal, pjObj.Status];
+
       showLoader(true);
       const res = await callAPI('addRecord', { sheetName: 'Daftar_PJ', rowArray: row });
       showLoader(false);
-      showToast(res && res.success ? 'Data PJ berhasil disimpan!' : 'Gagal menyimpan data PJ.', res && res.success ? 'success' : 'error');
-      if (res && res.success) { e.target.reset(); refreshAllData(true); }
+
+      if (res && res.success) {
+        if (!Array.isArray(appData.daftarPJ)) appData.daftarPJ = [];
+        appData.daftarPJ.push(pjObj);
+        showToast(res.message || 'Data PJ berhasil disimpan!');
+        e.target.reset();
+        await refreshAllData(true);
+      } else {
+        showToast((res && res.message) || 'Gagal menyimpan data PJ.', 'error');
+      }
+    }
+
+    async function updatePJStatus(id, newStatus) {
+      const p = (appData.daftarPJ || []).find(x => String(x.ID) === String(id));
+      if (!p) return;
+      const updated = { ...p, Status: newStatus };
+      const row = [updated.ID, updated.Nama_PJ, updated.Kegiatan, updated.Bidang, updated.Kontak || '-', updated.Tanggal || '-', updated.Status];
+
+      showLoader(true);
+      const res = await callAPI('addRecord', { sheetName: 'Daftar_PJ', rowArray: row });
+      showLoader(false);
+
+      if (res && res.success) {
+        appData.daftarPJ = (appData.daftarPJ || []).map(x => String(x.ID) === String(id) ? updated : x);
+        showToast('Status PJ diperbarui!');
+        await refreshAllData(true);
+      } else {
+        showToast((res && res.message) || 'Gagal memperbarui status PJ.', 'error');
+      }
     }
 
     async function deletePJItem(id) {
       showLoader(true);
       const res = await callAPI('deleteRecord', { sheetName: 'Daftar_PJ', id });
       showLoader(false);
-      showToast(res && res.success ? 'Data PJ dihapus.' : 'Gagal menghapus data PJ.', res && res.success ? 'success' : 'error');
-      if (res && res.success) refreshAllData(true);
+
+      if (res && res.success) {
+        appData.daftarPJ = (appData.daftarPJ || []).filter(x => String(x.ID) !== String(id));
+        showToast(res.message || 'Data PJ dihapus.');
+        await refreshAllData(true);
+      } else {
+        showToast((res && res.message) || 'Gagal menghapus data PJ.', 'error');
+      }
     }
 
     // ==================== 6. JADWAL KEGIATAN + FOTO DRIVE ====================
