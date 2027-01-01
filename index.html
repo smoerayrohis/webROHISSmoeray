@@ -447,225 +447,225 @@
         refreshAllData(true);
       });
 
-      // Restore sesi saat refresh jika belum idle 5 menit
-      const savedUser = localStorage.getItem('rohis_session_user');
-      const lastActive = Number(localStorage.getItem('rohis_last_active') || 0);
-      if (savedUser && (Date.now() - lastActive) < IDLE_LIMIT_MS) {
-        try {
-          const parsed = JSON.parse(savedUser);
-          const lastPage = localStorage.getItem('rohis_last_page') || 'dashboard';
-          enterApp(parsed, lastPage);
-          refreshAllData(true);
-        } catch (err) {
-          clearSession();
-        }
-      } else {
-        clearSession();
-      }
-    });
-
-    // ==================== MODAL PROFIL & EDIT ANGGOTA ====================
-    function openProfileModal() {
-      if (!currentUser) return;
-      document.getElementById('profNama').value = currentUser.Nama || '';
-      document.getElementById('profKelas').value = currentUser.Kelas || '';
-      document.getElementById('profDivisi').value = currentUser.Divisi || '';
-      document.getElementById('profJabatan').value = currentUser.Jabatan || '';
-      document.getElementById('profNo').value = currentUser.No_Pribadi || '';
-      document.getElementById('profOrtu').value = currentUser.No_Ortu || '';
-      document.getElementById('profileModal').classList.remove('hidden');
-    }
-    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
-
-    async function saveMyProfile(e) {
-      e.preventDefault();
-      const userObj = {
-        ID: currentUser.ID,
-        Nama: document.getElementById('profNama').value.trim(),
-        Kelas: document.getElementById('profKelas').value.trim(),
-        Divisi: document.getElementById('profDivisi').value.trim(),
-        Jabatan: document.getElementById('profJabatan').value.trim(),
-        No_Pribadi: document.getElementById('profNo').value.trim(),
-        No_Ortu: document.getElementById('profOrtu').value.trim()
-      };
-      showLoader(true);
-      const res = await callAPI('updateUserRecord', { userObj });
-      showLoader(false);
-      showToast((res && res.message) || 'Selesai', res && res.success ? 'success' : 'error');
-      if (res && res.success) {
-        currentUser = { ...currentUser, ...userObj };
-        saveSession();
-        closeProfileModal();
-        refreshAllData(true);
-      }
-    }
-
-    function openEditUserModal(userId) {
-      const u = (appData.users || []).find(x => String(x.ID) === String(userId));
-      if (!u) return;
-      document.getElementById('editUserId').value = u.ID;
-      document.getElementById('editNama').value = u.Nama || '';
-      document.getElementById('editKelas').value = u.Kelas || '';
-      document.getElementById('editDivisi').value = u.Divisi || '';
-      document.getElementById('editJabatan').value = u.Jabatan || '';
-      document.getElementById('editRole').value = u.Role || 'ANGGOTA';
-      document.getElementById('editNo').value = u.No_Pribadi || '';
-      document.getElementById('editOrtu').value = u.No_Ortu || '';
-      document.getElementById('editIzin').value = u.Izin_Edit || 'NONE';
-      document.getElementById('editUserModal').classList.remove('hidden');
-    }
-    function closeEditUserModal() { document.getElementById('editUserModal').classList.add('hidden'); }
-
-    async function saveEditedUser(e) {
-      e.preventDefault();
-      const userObj = {
-        ID: document.getElementById('editUserId').value,
-        Nama: document.getElementById('editNama').value.trim(),
-        Kelas: document.getElementById('editKelas').value.trim(),
-        Divisi: document.getElementById('editDivisi').value.trim(),
-        Jabatan: document.getElementById('editJabatan').value.trim(),
-        Role: document.getElementById('editRole').value,
-        No_Pribadi: document.getElementById('editNo').value.trim(),
-        No_Ortu: document.getElementById('editOrtu').value.trim(),
-        Izin_Edit: document.getElementById('editIzin').value.trim()
-      };
-      showLoader(true);
-      const res = await callAPI('updateUserRecord', { userObj });
-      showLoader(false);
-      showToast((res && res.message) || 'Selesai', res && res.success ? 'success' : 'error');
-      if (res && res.success) {
-        closeEditUserModal();
-        refreshAllData(true);
-      }
-    }
-
-    // ==================== NAVIGATION ====================
-    function navigate(page) {
-      currentPage = page;
-      if (currentUser) localStorage.setItem('rohis_last_page', page);
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.page === page);
-      });
-      if (window.innerWidth < 768) {
-        document.getElementById('sidebar').classList.add('-translate-x-full');
-      }
-
-      const titles = {
-        dashboard: currentUser ? `Assalamu'alaikum, ${(currentUser.Nama || currentUser.Username).split(' ')[0]} 👋` : 'Dashboard',
-        profil: 'Profil Kepengurusan',
-        tugas: 'Menu Tugas',
-        proker: 'Program Kerja',
-        pj: 'Daftar PJ Kegiatan',
-        jadwal: 'Jadwal Kegiatan',
-        aspirasi: 'Kotak Aspirasi',
-        keuangan: 'Keuangan ROHIS',
-        kas: 'Tunggakan Uang Kas',
-        absen: 'Absen Code',
-        rekap: 'Rekap Kehadiran',
-        password: 'Password & Keamanan Akun',
-        laporan: 'Contoh Laporan (Google Drive)',
-        'pengurus-kode': 'Buat Kode Absen',
-        'pengurus-anggota': 'Daftar Anggota',
-        'pengurus-history': 'History Login'
-      };
-      document.getElementById('pageTitle').textContent = titles[page] || 'Web ROHIS';
-
-      const el = document.getElementById('mainContent');
-      switch (page) {
-        case 'dashboard': renderDashboard(el); break;
-        case 'profil': renderProfilKepengurusan(el); break;
-        case 'tugas': renderTugas(el); break;
-        case 'proker': renderProker(el); break;
-        case 'pj': renderPJ(el); break;
-        case 'jadwal': renderJadwal(el); break;
-        case 'aspirasi': renderAspirasi(el); break;
-        case 'keuangan': renderKeuangan(el); break;
-        case 'kas': renderKas(el); break;
-        case 'absen': renderAbsen(el); break;
-        case 'rekap': renderRekap(el); break;
-        case 'password': renderPasswordMenu(el); break;
-        case 'laporan': renderLaporan(el); break;
-        case 'pengurus-kode': renderBuatKode(el); break;
-        case 'pengurus-anggota': renderDaftarAnggota(el); break;
-        case 'pengurus-history': renderHistoryLogin(el); break;
-        default: renderDashboard(el);
-      }
-    }
-
-    // ==================== 1. DASHBOARD ====================
+    // ==================== 1. DASHBOARD (TEMA EMERALD + KALENDER) ====================
     function renderDashboard(el) {
       const activeUsers = (appData.users || []).filter(isActiveUser).length;
-      const prokerCount = (appData.proker || []).length;
+      const prokerList = appData.proker || [];
+      const jadwalList = appData.jadwal || [];
+      const totalAbsen = (appData.absenLog || []).length;
       const masuk = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'MASUK').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const keluar = (appData.keuangan || []).filter(k => String(k.Jenis).toUpperCase() === 'KELUAR').reduce((a, b) => a + (Number(b.Nominal) || 0), 0);
       const saldo = masuk - keluar;
 
+      const now = new Date();
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const currentMonthName = monthNames[now.getMonth()];
+      const currentYear = now.getFullYear();
+      const todayDate = now.getDate();
+
+      const firstDay = new Date(currentYear, now.getMonth(), 1).getDay();
+      const daysInMonth = new Date(currentYear, now.getMonth() + 1, 0).getDate();
+      let calCells = '';
+      for (let i = 0; i < firstDay; i++) {
+        calCells += `<div class="h-7"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === todayDate;
+        calCells += `<div class="h-7 w-7 mx-auto flex items-center justify-center rounded-full text-[11px] font-semibold ${isToday ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'text-slate-600'}">${d}</div>`;
+      }
+
+      const activeDays = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
+      const barHeights = [40, 65, 35, 92, 55, 78, 48];
+
       el.innerHTML = `
-        <div class="space-y-5">
-          <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- KOLOM KIRI (8/12) -->
+          <div class="xl:col-span-8 space-y-5">
             <div>
-              <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-mosque mr-1"></i> ROHIS SMAN 1 Jonggol</span>
-              <h2 class="text-xl sm:text-2xl font-extrabold">Selamat Datang, ${currentUser ? currentUser.Nama : 'Anggota'}</h2>
-              <p class="text-xs text-emerald-100 mt-1">${currentUser ? currentUser.Jabatan : '-'} • Divisi ${currentUser ? currentUser.Divisi : '-'}</p>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-base text-slate-800">Ringkasan ROHIS</h3>
+                <button onclick="navigate('proker')" class="text-xs font-semibold text-emerald-700 hover:underline">Lihat Semua</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="rohis-card p-5">
+                  <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg"><i class="fa-solid fa-users"></i></div>
+                    <div>
+                      <p class="font-bold text-sm text-slate-800">Anggota Aktif</p>
+                      <p class="text-[11px] text-slate-400">Terdaftar Database</p>
+                    </div>
+                  </div>
+                  <div class="flex justify-between items-end">
+                    <div><p class="text-[10px] text-slate-400 uppercase font-semibold">Total</p><p class="font-extrabold text-lg text-slate-800">${activeUsers} Siswa</p></div>
+                    <span class="badge bg-emerald-100 text-emerald-800">Aktif</span>
+                  </div>
+                </div>
+                <div class="rohis-card p-5">
+                  <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-list-check"></i></div>
+                    <div>
+                      <p class="font-bold text-sm text-slate-800">Program Kerja</p>
+                      <p class="text-[11px] text-slate-400">Semua Divisi</p>
+                    </div>
+                  </div>
+                  <div class="flex justify-between items-end">
+                    <div><p class="text-[10px] text-slate-400 uppercase font-semibold">Total</p><p class="font-extrabold text-lg text-slate-800">${prokerList.length} Proker</p></div>
+                    <span class="badge bg-emerald-100 text-emerald-800">Terpantau</span>
+                  </div>
+                </div>
+                <div class="rohis-card p-5">
+                  <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg"><i class="fa-solid fa-wallet"></i></div>
+                    <div>
+                      <p class="font-bold text-sm text-slate-800">Saldo Kas</p>
+                      <p class="text-[11px] text-slate-400">Keuangan ROHIS</p>
+                    </div>
+                  </div>
+                  <div class="flex justify-between items-end">
+                    <div><p class="text-[10px] text-slate-400 uppercase font-semibold">Saldo</p><p class="font-extrabold text-base text-slate-800">${formatRupiah(saldo)}</p></div>
+                    <span class="badge bg-teal-100 text-teal-800">Update</span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <button onclick="navigate('absen')" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-5 py-2.5 rounded-xl text-xs shadow">
-              <i class="fa-solid fa-qrcode mr-1.5"></i> Absen Sekarang
-            </button>
+
+            <!-- Baris Grafik Aktivitas & Jadwal Terdekat -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="rohis-card p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <h4 class="font-bold text-base text-slate-800">Aktivitas Absensi</h4>
+                    <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">Mingguan</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mb-5"><span class="text-emerald-600 font-bold">+${totalAbsen}</span> log absen tercatat di database</p>
+                </div>
+                <div class="flex items-end justify-between gap-2 h-36 px-1">
+                  ${barHeights.map((h, i) => `
+                    <div class="flex flex-col items-center gap-2 flex-1">
+                      <div class="w-2.5 rounded-full transition-all ${i === 3 ? 'bg-emerald-600 shadow-md shadow-emerald-200' : 'bg-emerald-200'}" style="height:${h}%"></div>
+                      <span class="text-[10px] font-semibold text-slate-400">${activeDays[i]}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="rohis-card p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <h4 class="font-bold text-base text-slate-800">Jadwal Terdekat</h4>
+                  <button onclick="navigate('jadwal')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800"><i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+                <div class="space-y-3">
+                  ${jadwalList.slice(0, 4).map((j, idx) => {
+                    const bgColors = ['bg-amber-100 text-amber-700', 'bg-teal-100 text-teal-700', 'bg-emerald-100 text-emerald-700', 'bg-rose-100 text-rose-700'];
+                    return `
+                      <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <div class="w-10 h-10 rounded-xl ${bgColors[idx % 4]} flex items-center justify-center flex-shrink-0 text-sm">
+                            <i class="fa-solid fa-calendar-day"></i>
+                          </div>
+                          <div class="min-w-0">
+                            <p class="font-bold text-xs text-slate-800 truncate">${j.Kegiatan}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${j.Tempat} • ${j.Waktu}</p>
+                          </div>
+                        </div>
+                        <span class="text-[10px] font-bold text-slate-500 whitespace-nowrap">${j.Tanggal}</span>
+                      </div>
+                    `;
+                  }).join('') || '<p class="text-xs text-slate-400 py-6 text-center">Belum ada jadwal kegiatan.</p>'}
+                </div>
+              </div>
+            </div>
+
+            <!-- Daftar Proker Berjalan dengan Progress Ring -->
+            <div class="rohis-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-base text-slate-800">Program Kerja Berjalan</h4>
+                <button onclick="navigate('proker')" class="w-7 h-7 rounded-full btn-primary flex items-center justify-center text-xs"><i class="fa-solid fa-plus"></i></button>
+              </div>
+              <div class="space-y-3">
+                ${prokerList.slice(0, 3).map((p, idx) => {
+                  const st = String(p.Status || '').toUpperCase();
+                  const pct = st.includes('TERLAKSANA') || st.includes('SELESAI') ? 100 : (st.includes('BERJALAN') ? 65 : 25);
+                  const iconBg = ['bg-emerald-100 text-emerald-700', 'bg-teal-100 text-teal-700', 'bg-amber-100 text-amber-700'][idx % 3];
+                  return `
+                    <div class="flex items-center justify-between gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-diagram-project"></i></div>
+                        <div class="min-w-0">
+                          <p class="font-bold text-sm text-slate-800 truncate">${p.Nama_Program}</p>
+                          <p class="text-[11px] text-slate-400 truncate">PJ: ${p.PJ} • Divisi ${p.Divisi}</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-4 flex-shrink-0">
+                        <div class="hidden sm:block text-right">
+                          <p class="text-[10px] text-slate-400 font-semibold uppercase">Target</p>
+                          <p class="text-xs font-bold text-slate-800">${p.Target_Tanggal || '-'}</p>
+                        </div>
+                        <div class="progress-ring" style="background: conic-gradient(#10b981 ${pct}%, #e2e8f0 0);">
+                          <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center">${pct}%</div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('') || '<p class="text-xs text-slate-400 text-center py-4">Belum ada program kerja.</p>'}
+              </div>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="rohis-card p-5">
-              <p class="text-xs font-bold text-slate-400 uppercase">Anggota Aktif</p>
-              <p class="text-2xl font-extrabold text-slate-800 mt-1">${activeUsers} Siswa</p>
-              <span class="badge bg-emerald-100 text-emerald-800 mt-2">Aktif</span>
-            </div>
-            <div class="rohis-card p-5">
-              <p class="text-xs font-bold text-slate-400 uppercase">Program Kerja</p>
-              <p class="text-2xl font-extrabold text-slate-800 mt-1">${prokerCount} Proker</p>
-              <span class="badge bg-teal-100 text-teal-800 mt-2">Terpantau</span>
-            </div>
-            <div class="rohis-card p-5">
-              <p class="text-xs font-bold text-slate-400 uppercase">Saldo Kas</p>
-              <p class="text-2xl font-extrabold text-emerald-700 mt-1">${formatRupiah(saldo)}</p>
-              <span class="badge bg-amber-100 text-amber-800 mt-2">Update</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="rohis-card p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="font-extrabold text-sm text-slate-800">Jadwal Terdekat</h3>
-                <button onclick="navigate('jadwal')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat Semua</button>
+          <!-- KOLOM KANAN (4/12) -->
+          <div class="xl:col-span-4 space-y-5">
+            <div class="rohis-dark-card p-6 relative overflow-hidden">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-white text-emerald-700 flex items-center justify-center text-xs"><i class="fa-solid fa-mosque"></i></span>
+                <span class="font-bold text-sm tracking-tight">ROHIS SMAN 1 Jonggol</span>
               </div>
-              <div class="space-y-2.5">
-                ${(appData.jadwal || []).slice(0, 4).map(j => `
-                  <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <p class="font-bold text-sm text-slate-800 truncate">${j.Kegiatan}</p>
-                      <p class="text-xs text-slate-500">${j.Tempat} • ${j.Waktu}</p>
-                    </div>
-                    <span class="badge bg-emerald-100 text-emerald-800 whitespace-nowrap">${j.Tanggal}</span>
-                  </div>
-                `).join('') || '<p class="text-xs text-slate-400 text-center py-6">Belum ada jadwal kegiatan.</p>'}
+              <h4 class="font-extrabold text-lg leading-snug mb-1">Portal Pengurus &amp; Anggota</h4>
+              <p class="text-xs text-emerald-100 mb-4">Anda login sebagai <strong>${currentUser ? currentUser.Jabatan : '-'} (${currentUser ? currentUser.Role : '-'})</strong>.</p>
+              <button onclick="openProfileModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2 rounded-lg text-xs transition">Lihat Profil Saya</button>
+            </div>
+
+            <!-- KALENDER BULAN BERJALAN -->
+            <div class="rohis-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-sm text-slate-800">${currentMonthName} ${currentYear}</h4>
+                <span class="badge bg-emerald-100 text-emerald-800">Hari ini</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-2">
+                <div>M</div><div>S</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div>
+              </div>
+              <div class="grid grid-cols-7 gap-y-1.5 text-center">
+                ${calCells}
               </div>
             </div>
 
+            <!-- AKSI CEPAT -->
             <div class="rohis-card p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="font-extrabold text-sm text-slate-800">Ringkasan Proker</h3>
-                <button onclick="navigate('proker')" class="text-xs font-bold text-emerald-700 hover:underline">Kelola</button>
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-sm text-slate-800">Aksi Cepat</h4>
+                <button onclick="navigate('password')" class="w-7 h-7 rounded-full btn-primary flex items-center justify-center text-xs" title="Ganti Password"><i class="fa-solid fa-key"></i></button>
               </div>
               <div class="space-y-2.5">
-                ${(appData.proker || []).slice(0, 4).map(p => `
-                  <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <p class="font-bold text-sm text-slate-800 truncate">${p.Nama_Program}</p>
-                      <p class="text-xs text-slate-500">Divisi ${p.Divisi} • PJ: ${p.PJ}</p>
-                    </div>
-                    <span class="badge bg-emerald-100 text-emerald-800 whitespace-nowrap">${p.Status || 'Sedang Dipersiapkan'}</span>
+                <button onclick="navigate('absen')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 transition text-left">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-qrcode"></i></div>
+                    <div><p class="font-bold text-xs text-slate-800">Absen Code</p><p class="text-[10px] text-slate-400">Input kehadiran kegiatan</p></div>
                   </div>
-                `).join('') || '<p class="text-xs text-slate-400 text-center py-6">Belum ada program kerja.</p>'}
+                  <span class="badge bg-emerald-100 text-emerald-800">Buka</span>
+                </button>
+                <button onclick="navigate('aspirasi')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 transition text-left">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-comment-dots"></i></div>
+                    <div><p class="font-bold text-xs text-slate-800">Kotak Aspirasi</p><p class="text-[10px] text-slate-400">Kirim saran &amp; masukan</p></div>
+                  </div>
+                  <span class="badge bg-amber-100 text-amber-800">Kirim</span>
+                </button>
+                <button onclick="navigate('password')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 transition text-left">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div><p class="font-bold text-xs text-slate-800">Ganti Password</p><p class="text-[10px] text-slate-400">Keamanan akun Anda</p></div>
+                  </div>
+                  <span class="badge bg-teal-100 text-teal-800">Atur</span>
+                </button>
               </div>
             </div>
           </div>
