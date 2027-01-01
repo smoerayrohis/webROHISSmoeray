@@ -868,13 +868,64 @@
         'bg-amber-100 text-amber-700',
         'bg-indigo-100 text-indigo-700'
       ];
-      const pengurusInti = (appData.users || []).filter(u => {
+      const allUsers = (appData.users || []).filter(u => {
         const r = String(u.Role || '').toUpperCase();
         const j = String(u.Jabatan || '').toUpperCase();
-        if (r === 'ADMIN' || j.includes('ADMIN')) return false;
+        return !(r === 'ADMIN' || j.includes('ADMIN'));
+      });
+      const pengurusInti = allUsers.filter(u => {
+        const r = String(u.Role || '').toUpperCase();
+        const j = String(u.Jabatan || '').toUpperCase();
         return r.includes('KETUA') || r.includes('WAKIL') || r.includes('SEKRETARIS') || r.includes('BENDAHARA') ||
                j.includes('KETUA') || j.includes('WAKIL') || j.includes('SEKRETARIS') || j.includes('BENDAHARA');
       });
+
+      const targetDivisiList = ['Dakwah', 'Kesenian', 'Media', 'Humas'];
+      const koordinatorMap = {};
+      (d.koordinatorDivisi || []).forEach(item => {
+        const key = String(item.divisi || '').trim().toLowerCase();
+        if (key) koordinatorMap[key] = item.koordinator;
+      });
+
+      const divisiSectionsHtml = targetDivisiList.map(divName => {
+        const divLower = divName.toLowerCase();
+        const membersInDiv = allUsers.filter(u => String(u.Divisi || '').trim().toLowerCase() === divLower);
+        const koorFromDb = membersInDiv.find(u => {
+          const jab = String(u.Jabatan || '').toLowerCase();
+          return jab.includes('koor') || jab.includes('koordinator') || jab.includes('ketua divisi') || jab.includes('kadiv');
+        });
+        const koorName = koorFromDb
+          ? `${koorFromDb.Nama} (${koorFromDb.Jabatan || 'Koordinator'})`
+          : (koordinatorMap[divLower] || 'Belum ditetapkan di database');
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+              <div class="flex items-center gap-2">
+                <span class="badge bg-emerald-700 text-white">${divName}</span>
+                <span class="text-xs font-extrabold text-slate-800">Divisi ${divName}</span>
+              </div>
+              <span class="badge bg-amber-100 text-amber-800"><i class="fa-solid fa-user-shield mr-1"></i> Koor: ${koorName}</span>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Anggota Divisi ${divName} (${membersInDiv.length})</p>
+              ${membersInDiv.length > 0 ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  ${membersInDiv.map(m => `
+                    <div class="p-3 rounded-xl bg-white border border-slate-200/80 flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs flex items-center justify-center flex-shrink-0">${String(m.Nama || 'A').charAt(0).toUpperCase()}</div>
+                      <div class="min-w-0">
+                        <p class="font-bold text-xs text-slate-800 truncate">${m.Nama}</p>
+                        <p class="text-[10px] text-slate-500 truncate">${m.Jabatan || 'Anggota'} • Kelas ${m.Kelas || '-'}</p>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-xs text-slate-400 italic py-1">Belum ada anggota terdaftar pada divisi ${divName}.</p>`}
+            </div>
+          </div>`;
+      }).join('');
 
       const subMenuTabs = `
         <div class="rohis-card p-2 flex flex-wrap gap-2">
@@ -895,8 +946,8 @@
       let subContentHtml = '';
       if (profilSubMenu === 'struktur') {
         subContentHtml = `
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div class="rohis-card p-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+            <div class="rohis-card p-6 h-fit">
               <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-chalkboard-user text-emerald-700 mr-1.5"></i> Pembina ROHIS</h3>
               <div class="space-y-2.5">
                 ${(d.pembina || []).map(nama => `
@@ -911,7 +962,7 @@
               </div>
             </div>
 
-            <div class="rohis-card p-6">
+            <div class="rohis-card p-6 h-fit">
               <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-user-graduate text-sky-700 mr-1.5"></i> Mentor / Pelatih ROHIS</h3>
               <div class="space-y-2.5">
                 ${(d.mentor || []).map(nama => `
@@ -928,19 +979,6 @@
           </div>
 
           <div class="rohis-card p-6">
-            <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-people-group text-amber-600 mr-1.5"></i> Koordinator Divisi</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              ${(d.koordinatorDivisi || []).map(k => `
-                <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80">
-                  <span class="badge bg-amber-100 text-amber-800 mb-1.5">${k.divisi}</span>
-                  <p class="font-bold text-sm text-slate-800">${k.koordinator}</p>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Koordinator Divisi</p>
-                </div>
-              `).join('') || '<p class="text-xs text-slate-400 col-span-full">Belum ada data koordinator divisi.</p>'}
-            </div>
-          </div>
-
-          <div class="rohis-card p-6">
             <h3 class="font-extrabold text-base text-slate-800 mb-4"><i class="fa-solid fa-sitemap text-indigo-600 mr-1.5"></i> Badan Pengurus Harian (BPH) 2026/2027</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               ${pengurusInti.map(u => `
@@ -952,7 +990,17 @@
                     <p class="text-[10px] text-slate-400">Kelas ${u.Kelas || '-'}</p>
                   </div>
                 </div>
-              `).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-4">Belum ada data pengurus inti.</p>'}
+              `).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-4">Belum ada data BPH.</p>'}
+            </div>
+          </div>
+
+          <div class="rohis-card p-6 space-y-4">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-people-group text-amber-600 mr-1.5"></i> Koordinator Setiap Divisi & Anggota</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Menampilkan Koordinator Divisi beserta daftar anggota untuk divisi Dakwah, Kesenian, Media, dan Humas.</p>
+            </div>
+            <div class="space-y-4">
+              ${divisiSectionsHtml}
             </div>
           </div>`;
       } else if (profilSubMenu === 'peraturan') {
@@ -976,12 +1024,12 @@
           </div>`;
       } else {
         subContentHtml = `
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div class="rohis-card p-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+            <div class="rohis-card p-6 h-fit">
               <h3 class="font-extrabold text-base text-emerald-800 mb-2"><i class="fa-solid fa-eye mr-1.5"></i> Visi</h3>
               <p class="text-sm text-slate-700 leading-relaxed">${d.visi}</p>
             </div>
-            <div class="rohis-card p-6">
+            <div class="rohis-card p-6 h-fit">
               <h3 class="font-extrabold text-base text-emerald-800 mb-2"><i class="fa-solid fa-bullseye mr-1.5"></i> Misi</h3>
               <ul class="space-y-1.5 text-sm text-slate-700 list-disc pl-5">${(d.misi || []).map(m => `<li>${m}</li>`).join('')}</ul>
             </div>
