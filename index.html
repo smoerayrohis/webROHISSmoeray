@@ -1000,44 +1000,44 @@
           <div>
             <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-user-tie mr-1"></i> Penanggung Jawab</span>
             <h2 class="text-xl font-extrabold">Daftar PJ Kegiatan</h2>
-            <p class="text-xs text-emerald-100 mt-0.5">Tersimpan langsung di sheet database <strong>Daftar_PJ</strong>.</p>
-          </div>
-          <span class="bg-white/15 px-4 py-2 rounded-2xl text-xs font-extrabold">${list.length} PJ Tercatat</span>
-        </div>
+    // ==================== 5. DAFTAR PJ KEGIATAN ====================
+    function renderPJ(el) {
+      const canEdit = canEditModule('PJ') || canEditModule('PROKER');
+      const list = appData.daftarPJ || [];
+      el.innerHTML = `<div class="space-y-5">
         ${canEdit ? `
-        <div class="rohis-card p-5 border-t-4 border-t-emerald-600">
-          <h3 class="font-extrabold text-sm text-slate-800 mb-3">Tambah Data PJ Kegiatan</h3>
-          <form onsubmit="submitNewPJ(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
-            <input id="pjNamaInput" required placeholder="Nama PJ" class="border border-slate-200 p-2.5 rounded-xl" />
-            <input id="pjKegiatanInput" required placeholder="Kegiatan / Peran" class="border border-slate-200 p-2.5 rounded-xl" />
-            <input id="pjBidangInput" required placeholder="Bidang / Divisi" class="border border-slate-200 p-2.5 rounded-xl" />
-            <input id="pjKontakInput" placeholder="Kontak (No. HP / WA)" class="border border-slate-200 p-2.5 rounded-xl" />
-            <input id="pjTanggalInput" type="date" class="border border-slate-200 p-2.5 rounded-xl" />
-            <select id="pjStatusInput" class="border border-slate-200 p-2.5 rounded-xl bg-white">
-              <option value="Aktif">Aktif</option><option value="Bertugas">Bertugas</option><option value="Selesai">Selesai</option>
-            </select>
-            <button type="submit" class="btn-primary rounded-xl py-2.5 sm:col-span-2 lg:col-span-3">Simpan PJ</button>
+        <div class="rohis-card p-5">
+          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Tambah Data PJ</h3>
+          <form onsubmit="submitNewPJ(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm">
+            <input id="pjNamaInput" required placeholder="Nama PJ" class="border p-2.5 rounded-xl" />
+            <input id="pjKegiatanInput" required placeholder="Kegiatan" class="border p-2.5 rounded-xl" />
+            <input id="pjBidangInput" required placeholder="Divisi" class="border p-2.5 rounded-xl" />
+            <input id="pjKontakInput" placeholder="Kontak" class="border p-2.5 rounded-xl" />
+            <input id="pjTanggalInput" type="date" class="border p-2.5 rounded-xl" />
+            <button type="submit" class="btn-primary rounded-xl px-4 py-2.5">Simpan</button>
           </form>
         </div>` : ''}
-        <div class="rohis-card overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-600">
-              <tr><th class="p-4">Nama PJ</th><th class="p-4">Kegiatan / Peran</th><th class="p-4">Bidang</th><th class="p-4">Kontak</th><th class="p-4">Tanggal</th><th class="p-4">Status</th>${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}</tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${list.map(p => `
-                <tr class="hover:bg-slate-50">
-                  <td class="p-4 font-bold text-slate-800">${p.Nama_PJ || '-'}</td>
-                  <td class="p-4">${p.Kegiatan || '-'}</td>
-                  <td class="p-4">${p.Bidang || '-'}</td>
-                  <td class="p-4">${p.Kontak || '-'}</td>
-                  <td class="p-4">${p.Tanggal || '-'}</td>
-                  <td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${p.Status || 'Aktif'}</span></td>
-                  ${canEdit ? `<td class="p-4 text-center"><button onclick="deletePJItem('${p.ID}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button></td>` : ''}
-                </tr>
-              `).join('') || `<tr><td colspan="${canEdit ? 7 : 6}" class="p-8 text-center text-slate-400">Belum ada data PJ kegiatan.</td></tr>`}
-            </tbody>
-          </table>
+        <div class="rohis-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr><th class="p-4">Penanggung Jawab</th><th class="p-4">Kegiatan</th><th class="p-4">Divisi</th><th class="p-4">Kontak</th><th class="p-4">Tanggal</th><th class="p-4">Status</th>${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}</tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(p => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-4 font-bold text-slate-800">${p.Nama_PJ || '-'}</td>
+                    <td class="p-4">${p.Kegiatan || '-'}</td>
+                    <td class="p-4">${p.Bidang || '-'}</td>
+                    <td class="p-4">${p.Kontak || '-'}</td>
+                    <td class="p-4">${p.Tanggal || '-'}</td>
+                    <td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${p.Status || 'AKTIF'}</span></td>
+                    ${canEdit ? `<td class="p-4 text-center"><button onclick="deletePJItem('${p.ID}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button></td>` : ''}
+                  </tr>
+                `).join('') || `<tr><td colspan="${canEdit ? 7 : 6}" class="p-6 text-center text-slate-400">Belum ada data PJ.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>`;
     }
@@ -1051,7 +1051,7 @@
         document.getElementById('pjBidangInput').value.trim(),
         document.getElementById('pjKontakInput').value.trim() || '-',
         document.getElementById('pjTanggalInput').value || '-',
-        document.getElementById('pjStatusInput').value
+        'AKTIF'
       ];
       showLoader(true);
       const res = await callAPI('addRecord', { sheetName: 'Daftar_PJ', rowArray: row });
