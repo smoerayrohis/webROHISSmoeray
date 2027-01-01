@@ -860,6 +860,7 @@
 
     function renderProfilKepengurusan(el) {
       const d = getProfilKepengurusanData();
+      const statusMap = getMemberStatusMap();
       const pilarIcons = ['fa-heart', 'fa-book', 'fa-seedling', 'fa-handshake', 'fa-bullhorn'];
       const pilarColors = [
         'bg-emerald-100 text-emerald-700',
@@ -871,7 +872,8 @@
       const allUsers = (appData.users || []).filter(u => {
         const r = String(u.Role || '').toUpperCase();
         const j = String(u.Jabatan || '').toUpperCase();
-        return !(r === 'ADMIN' || j.includes('ADMIN'));
+        if (r === 'ADMIN' || j.includes('ADMIN')) return false;
+        return (statusMap[String(u.ID)] || 'AKTIF') === 'AKTIF';
       });
       const pengurusInti = allUsers.filter(u => {
         const r = String(u.Role || '').toUpperCase();
