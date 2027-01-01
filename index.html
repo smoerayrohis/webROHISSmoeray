@@ -101,6 +101,7 @@
         <button onclick="navigate('profil-kepengurusan')" data-page="profil-kepengurusan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-sitemap w-5 text-center"></i> Profil Kepengurusan</button>
         <button onclick="navigate('kuis')" data-page="kuis" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-circle-question w-5 text-center"></i> Kuis Islami</button>
         <button onclick="navigate('proker')" data-page="proker" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-list-check w-5 text-center"></i> Program Kerja</button>
+        <button onclick="navigate('tugas')" data-page="tugas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-clipboard-list w-5 text-center"></i> Tugas</button>
         <button onclick="navigate('pj')" data-page="pj" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-user-tie w-5 text-center"></i> Daftar PJ</button>
         <button onclick="navigate('jadwal')" data-page="jadwal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-calendar-days w-5 text-center"></i> Jadwal Kegiatan</button>
         <button onclick="navigate('aspirasi')" data-page="aspirasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-comment-dots w-5 text-center"></i> Kotak Aspirasi</button>
@@ -663,8 +664,9 @@
         'profil-kepengurusan': 'Profil Kepengurusan 2026/2027',
         kuis: 'Kuis Islami Interaktif',
         proker: 'Program Kerja',
+        tugas: 'Daftar Tugas',
         pj: 'Daftar PJ Kegiatan',
-        jadwal: 'Jadwal Kegiatan',
+        jadwal: 'Jadwal Kegiatan & Petugas',
         aspirasi: 'Kotak Aspirasi, Kritik & Saran',
         keuangan: 'Keuangan ROHIS',
         kas: 'Tunggakan Uang Kas (Pengurus)',
@@ -685,6 +687,7 @@
         case 'profil-kepengurusan': renderProfilKepengurusan(el); break;
         case 'kuis': renderKuis(el); break;
         case 'proker': renderProker(el); break;
+        case 'tugas': renderTugas(el); break;
         case 'pj': renderPJ(el); break;
         case 'jadwal': renderJadwal(el); break;
         case 'aspirasi': renderAspirasi(el); break;
@@ -1181,6 +1184,7 @@
 
     function normalizeProkerStatus(rawStatus) {
       const s = String(rawStatus || '').trim().toUpperCase();
+      if (s.includes('GANTI') || s.includes('ALIH') || s.includes('LAIN')) return 'Diganti Kegiatan Lain';
       if (s.includes('SELESAI') || s.includes('DONE') || s.includes('TERLAKSANA')) return 'Terlaksana';
       if (s.includes('PERSIAP') || s.includes('RENCANA') || s.includes('PREP')) return 'Sedang Dipersiapkan';
       return 'Berjalan';
@@ -1242,7 +1246,7 @@
       });
 
       el.innerHTML = `<div class="space-y-5">
-        ${canAdd ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Tambah Program Kerja</h3><form onsubmit="submitProker(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 text-sm"><input id="pkNama" required placeholder="Nama Program" class="border p-2.5 rounded-xl"><input id="pkDivisi" required placeholder="Divisi" class="border p-2.5 rounded-xl"><input id="pkPJ" required placeholder="PJ" class="border p-2.5 rounded-xl"><input id="pkTarget" type="date" required class="border p-2.5 rounded-xl"><select id="pkStatus" class="border p-2.5 rounded-xl bg-white"><option value="Sedang Dipersiapkan">Sedang Dipersiapkan</option><option value="Berjalan" selected>Berjalan</option><option value="Terlaksana">Terlaksana</option></select><input id="pkKet" placeholder="Keterangan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl py-2.5">Simpan</button></form></div>` : ''}
+        ${canAdd ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Tambah Program Kerja</h3><form onsubmit="submitProker(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 text-sm"><input id="pkNama" required placeholder="Nama Program" class="border p-2.5 rounded-xl"><input id="pkDivisi" required placeholder="Divisi" class="border p-2.5 rounded-xl"><input id="pkPJ" required placeholder="PJ" class="border p-2.5 rounded-xl"><input id="pkTarget" type="date" required class="border p-2.5 rounded-xl"><select id="pkStatus" class="border p-2.5 rounded-xl bg-white"><option value="Sedang Dipersiapkan">Sedang Dipersiapkan</option><option value="Berjalan" selected>Berjalan</option><option value="Terlaksana">Terlaksana</option><option value="Diganti Kegiatan Lain">Diganti Kegiatan Lain</option></select><input id="pkKet" placeholder="Keterangan" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl py-2.5">Simpan</button></form></div>` : ''}
 
         <!-- PANEL FILTER PROGRAM KERJA -->
         <div class="rohis-card p-4 border-l-4 border-l-sky-500">
@@ -1268,6 +1272,7 @@
                 <option value="Sedang Dipersiapkan" ${prokerFilterStatus === 'Sedang Dipersiapkan' ? 'selected' : ''}>Sedang Dipersiapkan</option>
                 <option value="Berjalan" ${prokerFilterStatus === 'Berjalan' ? 'selected' : ''}>Berjalan</option>
                 <option value="Terlaksana" ${prokerFilterStatus === 'Terlaksana' ? 'selected' : ''}>Terlaksana</option>
+                <option value="Diganti Kegiatan Lain" ${prokerFilterStatus === 'Diganti Kegiatan Lain' ? 'selected' : ''}>Diganti Kegiatan Lain</option>
               </select>
             </div>
           </div>
@@ -1278,10 +1283,14 @@
             const normStatus = normalizeProkerStatus(p.Status);
             const badgeClass = normStatus === 'Terlaksana'
               ? 'bg-sky-100 text-sky-800'
-              : (normStatus === 'Sedang Dipersiapkan' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+              : (normStatus === 'Sedang Dipersiapkan'
+                  ? 'bg-amber-100 text-amber-800'
+                  : (normStatus === 'Diganti Kegiatan Lain' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'));
             const borderClass = normStatus === 'Terlaksana'
               ? 'border-t-sky-500'
-              : (normStatus === 'Sedang Dipersiapkan' ? 'border-t-amber-500' : 'border-t-emerald-500');
+              : (normStatus === 'Sedang Dipersiapkan'
+                  ? 'border-t-amber-500'
+                  : (normStatus === 'Diganti Kegiatan Lain' ? 'border-t-purple-500' : 'border-t-emerald-500'));
             return `
             <div class="rohis-card p-5 flex flex-col justify-between gap-3 border-t-4 ${borderClass}">
               <div>
@@ -1299,50 +1308,318 @@
                     <option value="Sedang Dipersiapkan" ${normStatus === 'Sedang Dipersiapkan' ? 'selected' : ''}>Sedang Dipersiapkan</option>
                     <option value="Berjalan" ${normStatus === 'Berjalan' ? 'selected' : ''}>Berjalan</option>
                     <option value="Terlaksana" ${normStatus === 'Terlaksana' ? 'selected' : ''}>Terlaksana</option>
+                    <option value="Diganti Kegiatan Lain" ${normStatus === 'Diganti Kegiatan Lain' ? 'selected' : ''}>Diganti Kegiatan Lain</option>
                   </select>
                 </div>` : ''}
               </div>
-              <div class="pt-2 border-t text-[11px] text-slate-400 flex justify-between">
-                <span>Target Pelaksanaan</span>
-                <span class="font-bold text-slate-700">${p.Target_Tanggal || '-'}</span>
+    // ==================== 4B. MENU TUGAS (BPH, KOORDINATOR DIVISI, ANGGOTA) ====================
+    let tugasSubTab = 'BPH';
+
+    function canManageTugas() {
+      if (!currentUser) return false;
+      const role = String(currentUser.Role || '').toUpperCase();
+      return role === 'ADMIN' || role === 'KETUA' || role === 'WAKIL';
+    }
+
+    function getTugasList() {
+      try {
+        if (appData.settings && appData.settings.daftar_tugas) {
+          const parsed = JSON.parse(appData.settings.daftar_tugas);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    async function saveTugasList(list) {
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'daftar_tugas', value: JSON.stringify(list) });
+      showLoader(false);
+      if (res && res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.daftar_tugas = JSON.stringify(list);
+      }
+      return res;
+    }
+
+    async function submitNewTugas(e) {
+      e.preventDefault();
+      if (!canManageTugas()) return showToast('Hanya Admin, Ketua, dan Wakil Ketua yang dapat menambah tugas.', 'error');
+      const kategori = document.getElementById('tugasKategoriInput').value;
+      const judul = document.getElementById('tugasJudulInput').value.trim();
+      const deskripsi = document.getElementById('tugasDeskripsiInput').value.trim();
+      const deadline = document.getElementById('tugasDeadlineInput').value;
+      const list = getTugasList();
+      list.unshift({
+        id: 'TG' + Date.now(),
+        kategori,
+        judul,
+        deskripsi,
+        deadline,
+        dibuatOleh: currentUser ? currentUser.Nama : 'Pengurus',
+        tanggalBuat: new Date().toISOString().slice(0, 10)
+      });
+      const res = await saveTugasList(list);
+      showToast(res && res.success ? 'Tugas berhasil ditambahkan!' : ((res && res.message) || 'Gagal menyimpan tugas.'), res && res.success ? 'success' : 'error');
+      if (res && res.success) {
+        tugasSubTab = kategori;
+        e.target.reset();
+        renderTugas(document.getElementById('mainContent'));
+      }
+    }
+
+    async function deleteTugasItem(tugasId) {
+      if (!canManageTugas()) return;
+      const list = getTugasList().filter(t => String(t.id) !== String(tugasId));
+      const res = await saveTugasList(list);
+      showToast(res && res.success ? 'Tugas berhasil dihapus.' : 'Gagal menghapus tugas.', res && res.success ? 'success' : 'error');
+      if (res && res.success) renderTugas(document.getElementById('mainContent'));
+    }
+
+    function renderTugas(el) {
+      const canEdit = canManageTugas();
+      const allTugas = getTugasList();
+      const tabs = ['BPH', 'Koordinator Divisi', 'Anggota'];
+      const filtered = allTugas.filter(t => String(t.kategori || '') === tugasSubTab);
+
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-clipboard-list mr-1"></i> Pembagian Amanah</span>
+            <h2 class="text-xl font-extrabold">Daftar Tugas ROHIS</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">Terbagi menjadi 3 kategori: BPH, Koordinator Divisi, dan Anggota.</p>
+          </div>
+          <span class="bg-white/15 px-4 py-2 rounded-2xl text-xs font-extrabold">${allTugas.length} Total Tugas</span>
+        </div>
+
+        ${canEdit ? `
+        <div class="rohis-card p-5 border-t-4 border-t-emerald-600">
+          <h3 class="font-extrabold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1.5"></i> Tambah Tugas Baru (Admin / Ketua / Wakil Ketua)</h3>
+          <form onsubmit="submitNewTugas(event)" class="space-y-3 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kategori Tugas</label>
+                <select id="tugasKategoriInput" class="w-full border border-slate-200 p-2.5 rounded-xl bg-white">
+                  ${tabs.map(tb => `<option value="${tb}" ${tugasSubTab === tb ? 'selected' : ''}>${tb}</option>`).join('')}
+                </select>
               </div>
-            </div>`;
-          }).join('') || '<div class="rohis-card p-8 text-center text-slate-400 col-span-full text-sm">Tidak ada program kerja yang sesuai dengan filter.</div>'}
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Judul Tugas</label>
+                <input id="tugasJudulInput" required placeholder="Contoh: Rekap LPJ Bulanan" class="w-full border border-slate-200 p-2.5 rounded-xl">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Batas Waktu (Deadline)</label>
+                <input id="tugasDeadlineInput" type="date" required class="w-full border border-slate-200 p-2.5 rounded-xl">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Detail / Instruksi Tugas</label>
+              <textarea id="tugasDeskripsiInput" required rows="2" placeholder="Tuliskan rincian tugas yang perlu dikerjakan..." class="w-full border border-slate-200 p-2.5 rounded-xl"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-xs"><i class="fa-solid fa-save mr-1.5"></i> Simpan Tugas</button>
+            </div>
+          </form>
+        </div>` : ''}
+
+        <div class="rohis-card p-2 flex flex-wrap gap-2">
+          ${tabs.map(tb => {
+            const count = allTugas.filter(t => String(t.kategori || '') === tb).length;
+            return `<button type="button" onclick="tugasSubTab='${tb}';renderTugas(document.getElementById('mainContent'))"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${tugasSubTab === tb ? 'btn-primary' : 'text-slate-600 hover:bg-emerald-50'}">
+              <span>${tb}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] ${tugasSubTab === tb ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700'}">${count}</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${filtered.map(t => `
+            <div class="rohis-card p-5 flex flex-col justify-between gap-3 border-l-4 border-l-emerald-500">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <span class="badge bg-emerald-100 text-emerald-800">${t.kategori}</span>
+                  ${canEdit ? `<button type="button" onclick="deleteTugasItem('${t.id}')" title="Hapus Tugas" class="text-rose-500 hover:text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
+                </div>
+                <h4 class="font-extrabold text-base text-slate-800">${t.judul}</h4>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${t.deskripsi}</p>
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span><i class="fa-solid fa-user-pen mr-1 text-emerald-600"></i>Oleh: ${t.dibuatOleh || '-'}</span>
+                <span class="font-bold text-amber-700"><i class="fa-regular fa-clock mr-1"></i>Deadline: ${t.deadline || '-'}</span>
+              </div>
+            </div>
+          `).join('') || `<div class="rohis-card p-8 text-center text-slate-400 md:col-span-2 text-sm">Belum ada tugas untuk kategori <strong>${tugasSubTab}</strong>.</div>`}
         </div>
       </div>`;
-    }
-    async function submitProker(e) {
-      e.preventDefault();
-      const ketVal = (document.getElementById('pkKet')?.value || '').trim() || '-';
-      const stVal = document.getElementById('pkStatus')?.value || 'Berjalan';
-      showLoader(true);
-      const res = await callAPI('addRecord', { sheetName: 'Proker', rowArray: ['PK' + Date.now(), document.getElementById('pkNama').value.trim(), document.getElementById('pkDivisi').value.trim(), document.getElementById('pkPJ').value.trim(), document.getElementById('pkTarget').value, stVal, ketVal] });
-      showLoader(false);
-      showToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) refreshAllData();
     }
 
     // ==================== 5. DAFTAR PJ KEGIATAN ====================
-    function renderPJ(el) {
-      el.innerHTML = `<div class="space-y-4">
-        <div class="rohis-card p-4 bg-sky-50/70 border-sky-200 text-xs text-sky-900 font-semibold flex items-center gap-2">
-          <i class="fa-solid fa-circle-info text-sky-600 text-sm"></i> Menampilkan daftar Penanggung Jawab (PJ) berdasarkan jadwal <strong>Kegiatan</strong>.
-        </div>
-        <div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama Kegiatan</th><th class="p-4">Tanggal & Waktu</th><th class="p-4">Tempat</th><th class="p-4">PJ Kegiatan</th></tr></thead><tbody class="divide-y">${(appData.jadwal || []).map(j => `<tr><td class="p-4 font-bold text-slate-800">${j.Kegiatan}</td><td class="p-4 text-xs">${j.Tanggal} • ${j.Waktu}</td><td class="p-4">${j.Tempat}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${j.Keterangan && j.Keterangan !== '-' ? j.Keterangan : 'Pengurus Piket'}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada jadwal kegiatan.</td></tr>'}</tbody></table></div>
-      </div>`;
+    // ==================== 6. JADWAL KEGIATAN (SUB-MENU & FOTO DRIVE) ====================
+    let jadwalSubMenu = 'Jadwal Kegiatan';
+    let driveJadwalPhotos = [];
+    let driveJadwalLoaded = false;
+    const JADWAL_DRIVE_URL = 'https://drive.google.com/drive/folders/1OJQt530VGkh3GSeN4aEJ7bZ25xenoekc?usp=drive_link';
+
+    async function loadDriveJadwalPhotos(force = false) {
+      if (force) showLoader(true);
+      const res = await callAPI('getJadwalPhotosFromDrive');
+      if (force) showLoader(false);
+      if (res && res.success) {
+        driveJadwalPhotos = res.files || [];
+        driveJadwalLoaded = true;
+        if (currentPage === 'jadwal') {
+          renderJadwal(document.getElementById('mainContent'));
+        }
+      } else if (force) {
+        showToast((res && res.message) || 'Gagal memuat foto jadwal dari Drive.', 'error');
+      }
     }
 
-    // ==================== 6. JADWAL KEGIATAN ====================
+    async function submitUploadFotoJadwal(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('jadwalFotoFile');
+      const file = fileInput.files[0];
+      if (!file) return showToast('Pilih foto jadwal terlebih dahulu!', 'error');
+      const namaFoto = document.getElementById('jadwalFotoNama').value.trim();
+      const kategori = document.getElementById('jadwalFotoKategori').value;
+
+      const reader = new FileReader();
+      reader.onload = async function (ev) {
+        const base64Data = ev.target.result.split(',')[1];
+        showLoader(true);
+        const res = await callAPI('uploadJadwalPhotoToDrive', {
+          namaFoto: namaFoto || file.name,
+          kategori: kategori,
+          originalName: file.name,
+          mimeType: file.type || 'image/jpeg',
+          fileData: base64Data
+        });
+        showLoader(false);
+        showToast(res.message, res.success ? 'success' : 'error');
+        if (res.success) {
+          e.target.reset();
+          await loadDriveJadwalPhotos(true);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
     function renderJadwal(el) {
+      if (!driveJadwalLoaded && !el.dataset.jadwalLoaded) {
+        el.dataset.jadwalLoaded = '1';
+        loadDriveJadwalPhotos(false);
+      }
+
+      const canAdd = canEditModule('JADWAL');
+      const subMenus = ['Jadwal Kegiatan', 'Jadwal Piket', 'Petugas Jumat', 'Petugas Keputrian & Jumat Berkah'];
+      const filteredTextJadwal = (appData.jadwal || []).filter(j => {
+        if (jadwalSubMenu === 'Jadwal Kegiatan') return true;
+        const ket = String(j.Keterangan || '').toLowerCase();
+        const keg = String(j.Kegiatan || '').toLowerCase();
+        if (jadwalSubMenu === 'Jadwal Piket') return ket.includes('piket') || keg.includes('piket');
+        if (jadwalSubMenu === 'Petugas Jumat') return ket.includes('petugas jumat') || keg.includes('petugas jumat');
+        if (jadwalSubMenu === 'Petugas Keputrian & Jumat Berkah') return ket.includes('keputrian') || ket.includes('jumat berkah') || keg.includes('keputrian') || keg.includes('jumat berkah');
+        return true;
+      });
+
+      const filteredPhotos = driveJadwalPhotos.filter(f => {
+        const kat = String(f.kategori || '').toLowerCase();
+        return kat === jadwalSubMenu.toLowerCase() || (jadwalSubMenu === 'Jadwal Kegiatan' && kat === 'umum');
+      });
+
       el.innerHTML = `<div class="space-y-5">
-        ${canEditModule('JADWAL') ? `<div class="rohis-card p-5"><h3 class="font-bold text-sm mb-3">Tambah Jadwal</h3><form onsubmit="submitJadwal(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm"><input id="jdTanggal" type="date" required class="border p-2.5 rounded-xl"><input id="jdWaktu" required placeholder="Waktu" class="border p-2.5 rounded-xl"><input id="jdKegiatan" required placeholder="Kegiatan" class="border p-2.5 rounded-xl"><input id="jdTempat" required placeholder="Tempat" class="border p-2.5 rounded-xl"><button type="submit" class="btn-primary rounded-xl">Simpan</button></form></div>` : ''}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${(appData.jadwal || []).map(j => `<div class="rohis-card p-5"><h4 class="font-bold">${j.Kegiatan}</h4><p class="text-xs text-slate-500 mt-1">${j.Tanggal} • ${j.Waktu} • ${j.Tempat}</p></div>`).join('') || '<div class="rohis-card p-8 text-center text-slate-400 md:col-span-2 text-sm">Belum ada jadwal kegiatan.</div>'}</div>
+        <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-calendar-days mr-1"></i> Jadwal & Petugas</span>
+            <h2 class="text-xl font-extrabold">${jadwalSubMenu}</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">Kelola jadwal kegiatan, piket, petugas Jumat, keputrian & Jumat berkah (teks & foto Drive).</p>
+          </div>
+          <a href="${JADWAL_DRIVE_URL}" target="_blank" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2.5 rounded-xl text-xs shadow flex items-center gap-1.5 transition">
+            <i class="fa-brands fa-google-drive"></i> Folder Foto Drive
+          </a>
+        </div>
+
+        <!-- SUB-MENU JADWAL -->
+        <div class="rohis-card p-2 flex flex-wrap gap-2">
+          ${subMenus.map(sm => `
+            <button type="button" onclick="jadwalSubMenu='${sm}';renderJadwal(document.getElementById('mainContent'))"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${jadwalSubMenu === sm ? 'btn-primary' : 'text-slate-600 hover:bg-emerald-50'}">
+              ${sm}
+            </button>
+          `).join('')}
+        </div>
+
+        ${canAdd ? `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rohis-card p-5">
+            <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> Tambah ${jadwalSubMenu} (Teks)</h3>
+            <form onsubmit="submitJadwal(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <input id="jdTanggal" type="date" required class="border p-2.5 rounded-xl">
+              <input id="jdWaktu" required placeholder="Waktu (cth: 07.00 - 08.00)" class="border p-2.5 rounded-xl">
+              <input id="jdKegiatan" required placeholder="Nama Kegiatan / Petugas" class="border p-2.5 rounded-xl sm:col-span-2">
+              <input id="jdTempat" required placeholder="Tempat / Lokasi" class="border p-2.5 rounded-xl">
+              <button type="submit" class="btn-primary rounded-xl py-2.5">Simpan Jadwal</button>
+            </form>
+          </div>
+
+          <div class="rohis-card p-5 border-t-4 border-t-sky-500">
+            <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-image text-sky-600 mr-1"></i> Input Jadwal Menggunakan Foto (Google Drive)</h3>
+            <form onsubmit="submitUploadFotoJadwal(event)" class="space-y-3 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <select id="jadwalFotoKategori" class="border p-2.5 rounded-xl bg-white text-xs font-bold">
+                  ${subMenus.map(sm => `<option value="${sm}" ${jadwalSubMenu === sm ? 'selected' : ''}>${sm}</option>`).join('')}
+                </select>
+                <input id="jadwalFotoNama" required placeholder="Judul Foto Jadwal" class="border p-2.5 rounded-xl text-xs">
+              </div>
+              <input id="jadwalFotoFile" type="file" required accept="image/*" class="w-full border p-2 rounded-xl bg-slate-50 text-xs">
+              <button type="submit" class="w-full btn-primary py-2.5 rounded-xl text-xs"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload Foto ke Drive</button>
+            </form>
+          </div>
+        </div>` : ''}
+
+        <!-- GALERI FOTO JADWAL -->
+        <div class="rohis-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-sm text-slate-800"><i class="fa-solid fa-images text-sky-600 mr-1.5"></i> Foto ${jadwalSubMenu} (${filteredPhotos.length})</h3>
+            <button type="button" onclick="loadDriveJadwalPhotos(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"><i class="fa-solid fa-rotate mr-1"></i> Muat Ulang</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filteredPhotos.map(f => `
+              <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 flex flex-col">
+                <a href="${f.url}" target="_blank" class="block h-44 bg-slate-200 overflow-hidden">
+                  <img src="${f.viewUrl}" alt="${f.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300" loading="lazy">
+                </a>
+                <div class="p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="font-bold text-xs text-slate-800 truncate">${f.name}</p>
+                    <p class="text-[10px] text-slate-400">${f.date || '-'}</p>
+                  </div>
+                  <a href="${f.url}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[10px] font-bold flex-shrink-0">Buka</a>
+                </div>
+              </div>
+            `).join('') || `<div class="sm:col-span-2 lg:col-span-3 text-center py-6 text-slate-400 text-xs">${driveJadwalLoaded ? 'Belum ada foto jadwal pada kategori ini.' : 'Memuat foto jadwal dari Google Drive...'}</div>`}
+          </div>
+        </div>
+
+        <!-- DAFTAR JADWAL TEKS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${filteredTextJadwal.map(j => `
+            <div class="rohis-card p-5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h4 class="font-bold text-slate-800">${j.Kegiatan}</h4>
+                <span class="badge bg-sky-100 text-sky-800">${j.Keterangan && j.Keterangan !== '-' ? j.Keterangan : 'Kegiatan'}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">${j.Tanggal} • ${j.Waktu} • ${j.Tempat}</p>
+            </div>
+          `).join('') || '<div class="rohis-card p-8 text-center text-slate-400 md:col-span-2 text-sm">Belum ada jadwal teks pada sub-menu ini.</div>'}
+        </div>
       </div>`;
     }
     async function submitJadwal(e) {
       e.preventDefault();
       showLoader(true);
-      const res = await callAPI('addRecord', { sheetName: 'Jadwal', rowArray: ['JD' + Date.now(), document.getElementById('jdTanggal').value, document.getElementById('jdWaktu').value.trim(), document.getElementById('jdKegiatan').value.trim(), document.getElementById('jdTempat').value.trim(), '-'] });
+      const res = await callAPI('addRecord', { sheetName: 'Jadwal', rowArray: ['JD' + Date.now(), document.getElementById('jdTanggal').value, document.getElementById('jdWaktu').value.trim(), document.getElementById('jdKegiatan').value.trim(), document.getElementById('jdTempat').value.trim(), jadwalSubMenu] });
       showLoader(false);
       showToast(res.message, res.success ? 'success' : 'error');
       if (res.success) refreshAllData();
@@ -1698,11 +1975,13 @@
     function renderDaftarAnggota(el) {
       const canEdit = isPengurus();
       const statusMap = getMemberStatusMap();
+      const allowedRoles = ['KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA', 'ANGGOTA', 'KOORDINATOR'];
       const anggotaList = (appData.users || []).filter(u => {
         const r = String(u.Role || '').toUpperCase();
         const j = String(u.Jabatan || '').toUpperCase();
-        return !(r.includes('ADMIN') || r.includes('PEMBINA') || r.includes('MENTOR') ||
-                 j.includes('ADMIN') || j.includes('PEMBINA') || j.includes('MENTOR'));
+        if (r.includes('ADMIN') || r.includes('PEMBINA') || r.includes('MENTOR') ||
+            j.includes('ADMIN') || j.includes('PEMBINA') || j.includes('MENTOR')) return false;
+        return allowedRoles.some(ar => r.includes(ar) || j.includes(ar) || j.includes('KOOR'));
       });
       el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Divisi</th><th class="p-4">Jabatan</th><th class="p-4">Status</th>${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}</tr></thead><tbody class="divide-y">${anggotaList.map(u => {
         const st = statusMap[String(u.ID)] || 'AKTIF';
