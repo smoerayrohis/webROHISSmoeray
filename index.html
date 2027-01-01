@@ -1125,6 +1125,86 @@
       const res = await callAPI('submitAbsenCode', { kode: document.getElementById('inputKodeAbsen').value.trim().toUpperCase(), user: currentUser });
       showLoader(false);
       showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        e.target.reset();
+        refreshAllData(true);
+      }
+    }
+
+    // ==================== 11. BUAT KODE ABSEN (PENGURUS) ====================
+    function renderBuatKode(el) {
+      el.innerHTML = `<div class="space-y-5">
+        <div class="rohis-card p-5">
+          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-key text-emerald-600 mr-1"></i> Buat Kode Absen Baru</h3>
+          <form onsubmit="submitKodeAbsen(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
+            <input id="kbKode" required placeholder="KODE (cth: JUMAT1)" class="border p-2.5 rounded-xl uppercase font-bold">
+            <input id="kbTanggal" type="date" required class="border p-2.5 rounded-xl">
+            <input id="kbKegiatan" required placeholder="Nama Kegiatan" class="border p-2.5 rounded-xl">
+            <button type="submit" class="btn-primary rounded-xl px-4 py-2.5">Buat Kode</button>
+          </form>
+        </div>
+        <div class="rohis-card overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase">
+              <tr><th class="p-4">Kode</th><th class="p-4">Tanggal</th><th class="p-4">Kegiatan</th><th class="p-4">Status</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${(appData.absenKode || []).map(c => `<tr><td class="p-4 font-extrabold text-emerald-800 tracking-wider">${c.Kode}</td><td class="p-4">${c.Tanggal}</td><td class="p-4">${c.Kegiatan}</td><td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${c.Status}</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada kode absen dibuat.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+    async function submitKodeAbsen(e) {
+      e.preventDefault();
+      showLoader(true);
+      const res = await callAPI('addRecord', {
+        sheetName: 'Absensi_Kode',
+        rowArray: [document.getElementById('kbKode').value.trim().toUpperCase(), document.getElementById('kbTanggal').value, document.getElementById('kbKegiatan').value.trim(), currentUser ? currentUser.Nama : 'Pengurus', 'AKTIF']
+      });
+      showLoader(false);
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) refreshAllData();
+    }
+
+    // ==================== 12. DAFTAR ANGGOTA & STATUS AKTIF ====================
+    function getMemberStatusMap() {
+      try {
+        if (appData.settings && appData.settings.member_status_map) {
+          return JSON.parse(appData.settings.member_status_map);
+        }
+      } catch (e) {}
+      return {};
+    }
+    async function toggleMemberStatus(userId) {
+      const map = { ...getMemberStatusMap() };
+      const current = map[String(userId)] || 'AKTIF';
+      map[String(userId)] = current === 'AKTIF' ? 'TIDAK AKTIF' : 'AKTIF';
+      showLoader(true);
+      const res = await callAPI('saveAppSetting', { key: 'member_status_map', value: JSON.stringify(map) });
+      showLoader(false);
+      showToast(res.success ? `Status anggota diubah menjadi ${map[String(userId)]}` : res.message, res.success ? 'success' : 'error');
+      if (res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.member_status_map = JSON.stringify(map);
+        renderDaftarAnggota(document.getElementById('mainContent'));
+      }
+    }
+    function renderDaftarAnggota(el) {
+      const canEdit = isPengurus();
+      const statusMap = getMemberStatusMap();
+      const anggotaList = (appData.users || []).filter(u => {
+        const r = String(u.Role || '').toUpperCase();
+        const j = String(u.Jabatan || '').toUpperCase();
+        return !(r.includes('ADMIN') || r.includes('PEMBINA') || r.includes('MENTOR') ||
+                 j.includes('ADMIN') || j.includes('PEMBINA') || j.includes('MENTOR'));
+      });
+      el.innerHTML = `<div class="rohis-card overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Kelas</th><th class="p-4">Divisi</th><th class="p-4">Jabatan</th><th class="p-4">Status</th>${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}</tr></thead><tbody class="divide-y">${anggotaList.map(u => {
+        const st = statusMap[String(u.ID)] || 'AKTIF';
+        return `<tr><td class="p-4 font-bold text-slate-800">${u.Nama}</td><td class="p-4">${u.Kelas}</td><td class="p-4">${u.Divisi}</td><td class="p-4">${u.Jabatan}</td><td class="p-4">${canEdit ? `<button onclick="toggleMemberStatus('${u.ID}')" class="badge ${st === 'AKTIF' ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} cursor-pointer transition">${st}</button>` : `<span class="badge ${st === 'AKTIF' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${st}</span>`}</td>${canEdit ? `<td class="p-4 text-center"><button onclick="openEditUserModal('${u.ID}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Edit</button></td>` : ''}</tr>`;
+      }).join('') || `<tr><td colspan="${canEdit ? 6 : 5}" class="p-6 text-center text-slate-400">Belum ada data anggota.</td></tr>`}</tbody></table></div>`;
+    }
+
     // ==================== 13. BIKIN LAPORAN & SUB-MENU INPUT SURAT ====================
     let editingLaporanId = null;
     let laporanActiveTab = 'laporan'; // 'laporan' | 'surat'
