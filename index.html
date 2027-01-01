@@ -1852,144 +1852,144 @@
       const parsed = new Date(str);
       if (!isNaN(parsed.getTime())) {
         return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}`;
-      }
-      return '';
+    // ==================== 5. DAFTAR PJ KEGIATAN (TERPISAH DARI PROKER) ====================
+    function getDaftarPJList() {
+      try {
+        if (appData.settings && appData.settings.daftar_pj) {
+          const parsed = JSON.parse(appData.settings.daftar_pj);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
     }
 
-    function formatMonthLabel(ym) {
-      const parts = String(ym || '').split('-');
-      if (parts.length !== 2) return ym || '-';
-      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      const mIdx = parseInt(parts[1], 10) - 1;
-      const mName = monthNames[mIdx] || parts[1];
-      return `${mName} ${parts[0]}`;
-    }
-
-    function onRekapBulanChange(val) {
-      rekapBulanFilter = val || 'ALL';
-      renderRekapKehadiran(document.getElementById('mainContent'));
-    }
-
-    function renderAbsen(el) {
-      el.innerHTML = `<div class="max-w-lg mx-auto rohis-card p-6 text-center">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-qrcode"></i></div>
-        <h3 class="font-bold text-lg text-slate-800">Input Kode Absensi</h3>
-        <p class="text-xs text-slate-400 mb-5">Masukkan kode absen yang diberikan pengurus.</p>
-        <form onsubmit="handleSubmitAbsen(event)" class="space-y-3">
-          <input id="inputKodeAbsen" required placeholder="Contoh: ROHIS2027" class="w-full text-center font-bold uppercase tracking-widest border border-slate-200 p-3 rounded-xl text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm">Kirim Kehadiran</button>
-        </form>
-      </div>`;
-    }
-
-    async function handleSubmitAbsen(e) {
-      e.preventDefault();
-      const kodeVal = document.getElementById('inputKodeAbsen').value.trim().toUpperCase();
+    async function saveDaftarPJList(list) {
       showLoader(true);
-      const res = await callAPI('submitAbsenCode', { kode: kodeVal, user: currentUser });
+      const res = await callAPI('saveAppSetting', { key: 'daftar_pj', value: JSON.stringify(list) });
       showLoader(false);
-      showToast(res.message, res.success ? 'success' : 'error');
-      if (res.success) {
-        if (!Array.isArray(appData.absenLog)) appData.absenLog = [];
-        const matchedCode = (appData.absenKode || []).find(c => String(c.Kode || '').trim().toUpperCase() === kodeVal);
-        const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
-        appData.absenLog.unshift({
-          ID: 'ABS' + Date.now(),
-          Timestamp: nowStr,
-          Kode: kodeVal,
-          Kegiatan: matchedCode ? matchedCode.Kegiatan : '-',
-          Username: currentUser ? currentUser.Username : '',
-          Nama: currentUser ? currentUser.Nama : '',
-          Kelas: currentUser ? currentUser.Kelas : '',
-          Status_Hadir: 'HADIR'
-        });
+      if (res && res.success) {
+        if (!appData.settings) appData.settings = {};
+        appData.settings.daftar_pj = JSON.stringify(list);
+      }
+      return res;
+    }
+
+    async function submitNewPJ(e) {
+      e.preventDefault();
+      if (!canEditModule('PJ') && !canEditModule('PROKER')) {
+        return showToast('Anda tidak memiliki izin untuk menambah Daftar PJ.', 'error');
+      }
+      const namaPJ = document.getElementById('pjNamaInput').value.trim();
+      const kegiatan = document.getElementById('pjKegiatanInput').value.trim();
+      const bidang = document.getElementById('pjBidangInput').value.trim();
+      const kontak = document.getElementById('pjKontakInput').value.trim();
+      const tanggal = document.getElementById('pjTanggalInput').value;
+      const status = document.getElementById('pjStatusInput').value;
+      const list = getDaftarPJList();
+      list.unshift({
+        id: 'PJ' + Date.now(),
+        namaPJ,
+        kegiatan,
+        bidang,
+        kontak,
+        tanggal,
+        status
+      });
+      const res = await saveDaftarPJList(list);
+      showToast(res && res.success ? 'Data PJ berhasil ditambahkan!' : ((res && res.message) || 'Gagal menyimpan data PJ.'), res && res.success ? 'success' : 'error');
+      if (res && res.success) {
         e.target.reset();
-        await refreshAllData(true);
-        navigate('rekap-kehadiran');
+        renderPJ(document.getElementById('mainContent'));
       }
     }
 
-    function renderRekapKehadiran(el) {
-      const logs = Array.isArray(appData.absenLog) ? [...appData.absenLog] : [];
-      const kodeMap = {};
-      (appData.absenKode || []).forEach(c => {
-        if (c.Kode) kodeMap[String(c.Kode).trim().toUpperCase()] = c.Kegiatan || '-';
-      });
+    async function deletePJItem(pjId) {
+      if (!canEditModule('PJ') && !canEditModule('PROKER')) return;
+      const list = getDaftarPJList().filter(item => String(item.id) !== String(pjId));
+      const res = await saveDaftarPJList(list);
+      showToast(res && res.success ? 'Data PJ berhasil dihapus.' : 'Gagal menghapus data PJ.', res && res.success ? 'success' : 'error');
+      if (res && res.success) renderPJ(document.getElementById('mainContent'));
+    }
 
-      const visibleLogs = isPengurus()
-        ? logs
-        : logs.filter(l =>
-            String(l.Username || '').trim().toLowerCase() === String((currentUser && currentUser.Username) || '').trim().toLowerCase() ||
-            String(l.Nama || '').trim().toLowerCase() === String((currentUser && currentUser.Nama) || '').trim().toLowerCase()
-          );
-
-      const monthKeys = Array.from(
-        new Set(visibleLogs.map(item => extractMonthKeyFromTimestamp(item.Timestamp)).filter(Boolean))
-      ).sort((a, b) => (a < b ? 1 : -1));
-
-      if (rekapBulanFilter !== 'ALL' && !monthKeys.includes(rekapBulanFilter)) {
-        rekapBulanFilter = 'ALL';
-      }
-
-      const filteredLogs = rekapBulanFilter === 'ALL'
-        ? visibleLogs
-        : visibleLogs.filter(item => extractMonthKeyFromTimestamp(item.Timestamp) === rekapBulanFilter);
-
+    function renderPJ(el) {
+      const canEdit = canEditModule('PJ') || canEditModule('PROKER');
+      const list = getDaftarPJList();
       el.innerHTML = `<div class="space-y-5">
         <div class="rohis-dark-card p-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-clipboard-check mr-1"></i> Data Kehadiran</span>
-            <h2 class="text-xl font-extrabold">Rekap Kehadiran</h2>
-            <p class="text-xs text-emerald-100 mt-0.5">${isPengurus() ? 'Menampilkan seluruh kehadiran anggota yang telah melakukan absen.' : 'Menampilkan riwayat kehadiran Anda yang sudah tercatat.'}</p>
+            <span class="badge bg-white/20 text-white mb-2"><i class="fa-solid fa-user-tie mr-1"></i> Penanggung Jawab</span>
+            <h2 class="text-xl font-extrabold">Daftar PJ Kegiatan</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">Data Penanggung Jawab kegiatan independen (terpisah dari Program Kerja).</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="bg-white/15 px-4 py-2 rounded-2xl text-xs font-extrabold">${filteredLogs.length} Tercatat</span>
-            <button type="button" onclick="navigate('absen')" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold px-4 py-2 rounded-xl text-xs shadow transition">
-              <i class="fa-solid fa-qrcode mr-1"></i> Absen Lagi
-            </button>
-          </div>
+          <span class="bg-white/15 px-4 py-2 rounded-2xl text-xs font-extrabold">${list.length} PJ Tercatat</span>
         </div>
 
-        <div class="rohis-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
-            <i class="fa-solid fa-calendar-days text-emerald-600"></i>
-            <span>Filter Rekap Perbulan:</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="filterRekapBulan" onchange="onRekapBulanChange(this.value)" class="border border-slate-200 bg-slate-50 focus:bg-white text-slate-800 font-bold text-xs px-3.5 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="ALL" ${rekapBulanFilter === 'ALL' ? 'selected' : ''}>Semua Bulan (${visibleLogs.length})</option>
-              ${monthKeys.map(ym => `<option value="${ym}" ${rekapBulanFilter === ym ? 'selected' : ''}>${formatMonthLabel(ym)}</option>`).join('')}
-            </select>
-            ${rekapBulanFilter !== 'ALL' ? `<button type="button" onclick="onRekapBulanChange('ALL')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">Reset</button>` : ''}
-          </div>
-        </div>
+        ${canEdit ? `
+        <div class="rohis-card p-5 border-t-4 border-t-emerald-600">
+          <h3 class="font-extrabold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1.5"></i> Tambah Data PJ Kegiatan</h3>
+          <form onsubmit="submitNewPJ(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama PJ</label>
+              <input id="pjNamaInput" required placeholder="Nama Penanggung Jawab" class="w-full border border-slate-200 p-2.5 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Kegiatan / Peran</label>
+              <input id="pjKegiatanInput" required placeholder="Contoh: Kajian Rutin Jumat" class="w-full border border-slate-200 p-2.5 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Bidang / Divisi</label>
+              <input id="pjBidangInput" required placeholder="Contoh: Dakwah / Humas" class="w-full border border-slate-200 p-2.5 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kontak (No. HP / WA)</label>
+              <input id="pjKontakInput" placeholder="08xxxxxxxxxx" class="w-full border border-slate-200 p-2.5 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal / Jadwal</label>
+              <input id="pjTanggalInput" type="date" class="w-full border border-slate-200 p-2.5 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
+              <select id="pjStatusInput" class="w-full border border-slate-200 p-2.5 rounded-xl bg-white">
+                <option value="Aktif">Aktif</option>
+                <option value="Bertugas">Bertugas</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+              <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-xs"><i class="fa-solid fa-save mr-1.5"></i> Simpan PJ</button>
+            </div>
+          </form>
+        </div>` : ''}
 
         <div class="rohis-card overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-xs uppercase text-slate-600">
               <tr>
-                <th class="p-4">Waktu</th>
-                <th class="p-4">Kode</th>
-                <th class="p-4">Kegiatan</th>
-                <th class="p-4">Nama</th>
-                <th class="p-4">Kelas</th>
+                <th class="p-4">Nama PJ</th>
+                <th class="p-4">Kegiatan / Peran</th>
+                <th class="p-4">Bidang / Divisi</th>
+                <th class="p-4">Kontak</th>
+                <th class="p-4">Tanggal</th>
                 <th class="p-4">Status</th>
+                ${canEdit ? '<th class="p-4 text-center">Aksi</th>' : ''}
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${filteredLogs.map(item => {
-                const kCode = String(item.Kode || '').trim().toUpperCase();
-                const kegiatanNama = item.Kegiatan || kodeMap[kCode] || '-';
-                return `
-                  <tr class="hover:bg-slate-50">
-                    <td class="p-4 text-xs text-slate-500 whitespace-nowrap">${item.Timestamp || '-'}</td>
-                    <td class="p-4 font-extrabold text-emerald-800 tracking-wider">${kCode || '-'}</td>
-                    <td class="p-4 font-semibold text-slate-700">${kegiatanNama}</td>
-                    <td class="p-4 font-bold text-slate-800">${item.Nama || '-'}</td>
-                    <td class="p-4">${item.Kelas || '-'}</td>
-                    <td class="p-4"><span class="badge bg-emerald-100 text-emerald-800">${item.Status_Hadir || 'HADIR'}</span></td>
-                  </tr>`;
-              }).join('') || `<tr><td colspan="6" class="p-8 text-center text-slate-400">${rekapBulanFilter === 'ALL' ? 'Belum ada data kehadiran yang tercatat.' : 'Tidak ada data kehadiran pada bulan ' + formatMonthLabel(rekapBulanFilter) + '.'}</td></tr>`}
+              ${list.map(p => {
+                const badgeClass = p.status === 'Selesai'
+                  ? 'bg-sky-100 text-sky-800'
+                  : (p.status === 'Bertugas' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+                return `<tr class="hover:bg-slate-50">
+                  <td class="p-4 font-bold text-slate-800">${p.namaPJ || '-'}</td>
+                  <td class="p-4">${p.kegiatan || '-'}</td>
+                  <td class="p-4">${p.bidang || '-'}</td>
+                  <td class="p-4">${p.kontak || '-'}</td>
+                  <td class="p-4">${p.tanggal || '-'}</td>
+                  <td class="p-4"><span class="badge ${badgeClass}">${p.status || 'Aktif'}</span></td>
+                  ${canEdit ? `<td class="p-4 text-center"><button type="button" onclick="deletePJItem('${p.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button></td>` : ''}
+                </tr>`;
+              }).join('') || `<tr><td colspan="${canEdit ? 7 : 6}" class="p-8 text-center text-slate-400">Belum ada data PJ kegiatan.</td></tr>`}
             </tbody>
           </table>
         </div>
