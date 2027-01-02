@@ -499,6 +499,28 @@
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.className = `fixed top-5 right-5 z-[60] px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      if (sb) sb.classList.toggle('-translate-x-full');
+    }
+    function togglePasswordVisibility(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!inp || !icon) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        inp.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
     function isPengurus() {
       if (!currentUser) return false;
       const role = String(currentUser.Role || '').toUpperCase();
