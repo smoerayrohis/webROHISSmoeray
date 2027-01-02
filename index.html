@@ -163,11 +163,11 @@
         <button onclick="navigate('aspirasi')" data-page="aspirasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-comment-dots w-5 text-center"></i> Kotak Aspirasi</button>
         <button onclick="navigate('keuangan')" data-page="keuangan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-wallet w-5 text-center"></i> Keuangan</button>
         <button onclick="navigate('absen')" data-page="absen" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-qrcode w-5 text-center"></i> Absen Code</button>
-        <button onclick="navigate('rekap-kehadiran')" data-page="rekap-kehadiran" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-clipboard-check w-5 text-center"></i> Rekap Kehadiran</button>
         <button id="navPasswordBtn" onclick="navigate('password')" data-page="password" class="hidden nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-key w-5 text-center"></i> Password Akun</button>
 
         <div id="menu-pengurus-wrapper" class="hidden pt-3 mt-3 border-t border-emerald-800/80 space-y-1">
           <p class="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400">Menu Pengurus</p>
+          <button onclick="navigate('rekap-kehadiran')" data-page="rekap-kehadiran" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-clipboard-check w-5 text-center"></i> Rekap Kehadiran</button>
           <button onclick="navigate('contoh-laporan')" data-page="contoh-laporan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-folder-plus w-5 text-center"></i> Contoh Laporan</button>
           <button onclick="navigate('kas')" data-page="kas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-coins w-5 text-center"></i> Tunggakan Kas</button>
           <button onclick="navigate('pengurus-kode')" data-page="pengurus-kode" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-left"><i class="fa-solid fa-key w-5 text-center"></i> Buat Kode Absen</button>
@@ -345,8 +345,8 @@
           <input id="kpPilarInput" required class="w-full border p-2.5 rounded-xl mt-1">
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-600">Prinsip Kepengurusan (pisahkan dengan koma)</label>
-          <textarea id="kpPrinsipInput" required rows="2" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
+          <label class="text-xs font-bold text-slate-600">Prinsip Kepengurusan (satu teks panjang)</label>
+          <textarea id="kpPrinsipInput" required rows="3" class="w-full border p-2.5 rounded-xl mt-1"></textarea>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -499,20 +499,20 @@
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.className = `fixed top-5 right-5 z-[60] px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3200);
+    function isPengurus() {
+      if (!currentUser) return false;
+      const role = String(currentUser.Role || '').toUpperCase();
+      const jab = String(currentUser.Jabatan || '').toUpperCase();
+      const allowed = ['ADMIN', 'PEMBINA', 'MENTOR', 'KETUA', 'WAKIL', 'SEKRETARIS', 'SEKERTARIS', 'BENDAHARA', 'KOORDINATOR', 'KOOR'];
+      return allowed.some(tok => role.includes(tok) || jab.includes(tok));
     }
-    function formatRupiah(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
-    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
-    function togglePasswordVisibility(inputId, iconId) {
-      const inp = document.getElementById(inputId);
-      const icon = document.getElementById(iconId);
-      if (inp.type === 'password') { inp.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash'); }
-      else { inp.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
-    }
-    function isPengurus() { return currentUser && ['ADMIN', 'KETUA', 'WAKIL', 'SEKRETARIS', 'BENDAHARA'].includes(String(currentUser.Role).toUpperCase()); }
     function isAdmin() { return currentUser && String(currentUser.Role).toUpperCase() === 'ADMIN'; }
-    function isAdminOrSekretaris() { return currentUser && ['ADMIN', 'SEKRETARIS'].includes(String(currentUser.Role).toUpperCase()); }
+    function isAdminOrSekretaris() {
+      if (!currentUser) return false;
+      const role = String(currentUser.Role || '').toUpperCase();
+      const jab = String(currentUser.Jabatan || '').toUpperCase();
+      return role.includes('ADMIN') || role.includes('SEKRETARIS') || role.includes('SEKERTARIS') || jab.includes('SEKRETARIS') || jab.includes('SEKERTARIS');
+    }
     function canEditModule(moduleName) {
       if (!currentUser) return false;
       const role = String(currentUser.Role).toUpperCase();
@@ -792,6 +792,7 @@
 
     async function submitNewHadist(e) {
       e.preventDefault();
+      if (!isAdminOrSekretaris()) return showToast('Hanya Admin dan Sekretaris yang dapat menambahkan hadist.', 'error');
       const teksInput = document.getElementById('newHadistTeks')?.value.trim() || '';
       const sumberInput = document.getElementById('newHadistSumber')?.value.trim() || '';
       if (!teksInput || !sumberInput) return showToast('Isi teks hadist dan sumber periwayatannya.', 'error');
@@ -897,13 +898,14 @@
           <p class="text-lg sm:text-xl font-extrabold leading-relaxed max-w-3xl">${hToday.teks}</p>
           <p class="text-xs text-emerald-100 font-semibold mt-2">— ${hToday.sumber}</p>
 
+          ${isAdminOrSekretaris() ? `
           <form onsubmit="submitNewHadist(event)" class="mt-4 pt-4 border-t border-white/15 grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
             <input id="newHadistTeks" required placeholder="Tambah teks hadist pilihan lainnya..." class="sm:col-span-6 px-3.5 py-2 rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300">
             <input id="newHadistSumber" required placeholder="Sumber / Riwayat (cth: HR. Bukhari)" class="sm:col-span-4 px-3.5 py-2 rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300">
             <button type="submit" class="sm:col-span-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold py-2 px-3 rounded-xl transition shadow flex items-center justify-center gap-1">
               <i class="fa-solid fa-plus"></i> Tambah
             </button>
-          </form>
+          </form>` : ''}
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
@@ -1070,7 +1072,7 @@
           'Memperkuat ukhuwah Islamiyah dan sinergi antar divisi, BPH, pembina, mentor, serta pihak sekolah.'
         ],
         pilar: ['Iman & Takwa', 'Ilmu & Wawasan', 'Akhlak Mulia', 'Ukhuwah Solid', 'Syiar & Dakwah'],
-        prinsip: ['Amanah', 'Ikhlas', 'Kolaboratif', 'Istiqomah', 'Profesional'],
+        prinsip: 'ROHIS bukan sekedar tempat untuk menjalankan kegiatan tetapi tempat untuk belajar, bertumbuh, membentuk akhlak, dan belajar memgang amanah.',
         pembina: ['Dian Andriana, M.Pd.'],
         mentor: ['Fasiyah Noor, M.I.Kom'],
         koordinatorDivisi: [
@@ -1100,7 +1102,7 @@
       document.getElementById('kpVisiInput').value = d.visi || '';
       document.getElementById('kpMisiInput').value = (d.misi || []).join('\n');
       document.getElementById('kpPilarInput').value = (d.pilar || []).join(', ');
-      document.getElementById('kpPrinsipInput').value = (d.prinsip || []).join(', ');
+      document.getElementById('kpPrinsipInput').value = Array.isArray(d.prinsip) ? d.prinsip.join(', ') : (d.prinsip || '');
       document.getElementById('kpPembinaInput').value = (d.pembina || []).join('\n');
       document.getElementById('kpMentorInput').value = (d.mentor || []).join('\n');
       document.getElementById('kpKoordinatorInput').value = (d.koordinatorDivisi || [])
@@ -1123,7 +1125,7 @@
         visi: document.getElementById('kpVisiInput').value.trim(),
         misi: document.getElementById('kpMisiInput').value.split('\n').map(s => s.trim()).filter(Boolean),
         pilar: document.getElementById('kpPilarInput').value.split(',').map(s => s.trim()).filter(Boolean),
-        prinsip: document.getElementById('kpPrinsipInput').value.split(',').map(s => s.trim()).filter(Boolean),
+        prinsip: document.getElementById('kpPrinsipInput').value.trim(),
         pembina: document.getElementById('kpPembinaInput').value.split('\n').map(s => s.trim()).filter(Boolean),
         mentor: document.getElementById('kpMentorInput').value.split('\n').map(s => s.trim()).filter(Boolean),
         koordinatorDivisi,
@@ -1336,7 +1338,7 @@
 
           <div class="rohis-card p-6">
             <h3 class="font-extrabold text-base text-slate-800 mb-3"><i class="fa-solid fa-shield-heart text-rose-500 mr-1.5"></i> Prinsip Kepengurusan</h3>
-            <div class="flex flex-wrap gap-2">${(d.prinsip || []).map(pr => `<span class="badge bg-emerald-100 text-emerald-800 px-4 py-1.5 text-xs">${pr}</span>`).join('')}</div>
+            <p class="text-sm text-slate-700 leading-relaxed font-medium bg-emerald-50/70 border border-emerald-100 p-4 rounded-2xl">${Array.isArray(d.prinsip) ? d.prinsip.join(', ') : d.prinsip}</p>
           </div>`;
       }
 
@@ -1623,10 +1625,29 @@
     // ==================== 4B. MENU TUGAS ====================
     let tugasSubTab = 'BPH';
 
-    function canManageTugas() {
+    function canManageTugasFor(kategori) {
       if (!currentUser) return false;
       const role = String(currentUser.Role || '').toUpperCase();
-      return role === 'ADMIN' || role === 'KETUA' || role === 'WAKIL';
+      const jab = String(currentUser.Jabatan || '').toUpperCase();
+      const isAdm = role.includes('ADMIN');
+      const isPembina = role.includes('PEMBINA') || jab.includes('PEMBINA');
+      const isKetua = role.includes('KETUA') || jab.includes('KETUA');
+      const isWakil = role.includes('WAKIL') || jab.includes('WAKIL');
+      const isSekre = role.includes('SEKRETARIS') || role.includes('SEKERTARIS') || jab.includes('SEKRETARIS') || jab.includes('SEKERTARIS');
+      const isKoor = role.includes('KOORDINATOR') || role.includes('KOOR') || jab.includes('KOORDINATOR') || jab.includes('KOOR');
+
+      if (kategori === 'BPH') return isAdm || isPembina;
+      if (kategori === 'Koordinator Divisi') return isAdm || isKetua || isWakil || isSekre;
+      if (kategori === 'Anggota') return isAdm || isKetua || isWakil || isSekre || isKoor;
+      return false;
+    }
+
+    function getAllowedTugasCategories() {
+      return ['BPH', 'Koordinator Divisi', 'Anggota'].filter(cat => canManageTugasFor(cat));
+    }
+
+    function canManageTugas() {
+      return getAllowedTugasCategories().length > 0;
     }
 
     function getTugasList() {
@@ -1652,8 +1673,8 @@
 
     async function submitNewTugas(e) {
       e.preventDefault();
-      if (!canManageTugas()) return showToast('Hanya Admin, Ketua, dan Wakil Ketua yang dapat menambah tugas.', 'error');
       const kategori = document.getElementById('tugasKategoriInput').value;
+      if (!canManageTugasFor(kategori)) return showToast(`Anda tidak memiliki izin untuk menambah tugas kategori ${kategori}.`, 'error');
       const judul = document.getElementById('tugasJudulInput').value.trim();
       const deskripsi = document.getElementById('tugasDeskripsiInput').value.trim();
       const deadline = document.getElementById('tugasDeadlineInput').value;
@@ -1677,7 +1698,10 @@
     }
 
     async function deleteTugasItem(tugasId) {
-      if (!canManageTugas()) return;
+      const target = getTugasList().find(t => String(t.id) === String(tugasId));
+      if (!target || !canManageTugasFor(target.kategori)) {
+        return showToast('Anda tidak memiliki izin untuk menghapus tugas ini.', 'error');
+      }
       const list = getTugasList().filter(t => String(t.id) !== String(tugasId));
       const res = await saveTugasList(list);
       showToast(res && res.success ? 'Tugas berhasil dihapus.' : 'Gagal menghapus tugas.', res && res.success ? 'success' : 'error');
@@ -1685,7 +1709,8 @@
     }
 
     function renderTugas(el) {
-      const canEdit = canManageTugas();
+      const allowedCats = getAllowedTugasCategories();
+      const canEdit = allowedCats.length > 0;
       const allTugas = getTugasList();
       const tabs = ['BPH', 'Koordinator Divisi', 'Anggota'];
       const filtered = allTugas.filter(t => String(t.kategori || '') === tugasSubTab);
@@ -1702,13 +1727,13 @@
 
         ${canEdit ? `
         <div class="rohis-card p-5 border-t-4 border-t-emerald-600">
-          <h3 class="font-extrabold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1.5"></i> Tambah Tugas Baru (Admin / Ketua / Wakil Ketua)</h3>
+          <h3 class="font-extrabold text-sm text-slate-800 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1.5"></i> Tambah Tugas Baru (${allowedCats.join(', ')})</h3>
           <form onsubmit="submitNewTugas(event)" class="space-y-3 text-sm">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Kategori Tugas</label>
                 <select id="tugasKategoriInput" class="w-full border border-slate-200 p-2.5 rounded-xl bg-white">
-                  ${tabs.map(tb => `<option value="${tb}" ${tugasSubTab === tb ? 'selected' : ''}>${tb}</option>`).join('')}
+                  ${allowedCats.map(tb => `<option value="${tb}" ${tugasSubTab === tb ? 'selected' : ''}>${tb}</option>`).join('')}
                 </select>
               </div>
               <div>
@@ -1747,7 +1772,7 @@
               <div>
                 <div class="flex items-start justify-between gap-2 mb-2">
                   <span class="badge bg-emerald-100 text-emerald-800">${t.kategori}</span>
-                  ${canEdit ? `<button type="button" onclick="deleteTugasItem('${t.id}')" title="Hapus Tugas" class="text-rose-500 hover:text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
+                  ${canManageTugasFor(t.kategori) ? `<button type="button" onclick="deleteTugasItem('${t.id}')" title="Hapus Tugas" class="text-rose-500 hover:text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
                 </div>
                 <h4 class="font-extrabold text-base text-slate-800">${t.judul}</h4>
                 <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${t.deskripsi}</p>
